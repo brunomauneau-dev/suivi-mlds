@@ -155,7 +155,7 @@ function actionDonnees() {
     "Examen ou concours préparé : type", "admis O/N", "Type de solution", "Si statut scolaire ou apprentissage, indiquer la classe", "Commentaire"];
   const ligne = p => { const j = p.jeune; return [`${(j.Nom || "").toUpperCase()} ${j.Prenom || ""}`.trim(), p.age != null && p.age < 16 ? "OUI" : "NON",
     p.age != null && p.age >= 16 && p.age < 18 ? "OUI" : "NON", j.Type_etab_origine || "", (j.classe || {}).Classe || "", periode(p.Date_entree), periode(p.Date_sortie),
-    info ? (p.motifE.Motif || "") : micro ? (p.Difficultes || "") : (p.motifE.Motif_inscription || p.motifE.Motif || ""), ...(info ? [p.Modalites || ""] : []), j.Diplome || "",
+    info ? (p.motifAcc ? p.motifAcc.Motif : "") : micro ? (p.Difficultes || "") : (p.motifE.Motif_inscription || p.motifE.Motif || ""), ...(info ? [p.Modalites || ""] : []), j.Diplome || "",
     p.Examen_prepare || "", p.Admis || "", p.Devenir || "", p.Classe_reprise || "", p.Commentaire || ""]; };
   const tri = (a, b) => (a.jeune.Nom || "").localeCompare(b.jeune.Nom || "");
   const filles = ps.filter(p => p.jeune.Sexe === "F").sort(tri), garcons = ps.filter(p => p.jeune.Sexe !== "F").sort(tri);
@@ -264,7 +264,12 @@ function vueRapports() {
       <p class="vide" style="margin:8px 0 0">Tableaux ci-dessous : ${esc(COMPTAGES[R_COMPTAGE][1])}.</p>
       ${R_COMPARER ? `<div style="margin-top:12px">${tableHtml(C.tete, C.rows.map(r => r[0] === "Total" ? [...r, true] : r))}</div>
         <p class="vide">Les écarts viennent des jeunes entrés avant la période (comptés en « présents », pas en « entrés ») et de ceux sortis avant la période (comptés seulement en « cumul »).</p>` : ""}</div>`;
-    corps = choix + syntheseTableaux().map(t => `<div class="card"><h2>${esc(t.titre)}</h2>${tableHtml(t.tete, t.lignes)}</div>`).join("");
+    const bs = bilansPour(R_ANNEE, R_TRIM === "A" ? ["T1", "T2", "T3"] : [R_TRIM], R_TERR);
+    const lecture = `<div class="card"><h2>Lecture de terrain<small>bilans qualitatifs transmis par les agents sur la période</small></h2>
+      ${bs.length ? bs.map(b => `<details class="bilan-rap"><summary><b>${esc(nomAgent(b.Agent))}</b> <span class="vide">${esc((D.dep.get(b.depId) || {}).Departement || "")} · ${esc(b.Trimestre)}</span></summary>
+        <dl class="rubriques">${RUBRIQUES.filter(([k]) => b[k]).map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(b[k])}</dd>`).join("")}</dl></details>`).join("")
+        : `<p class="vide">Aucun bilan transmis pour cette période et ce territoire (onglet Bilans).</p>`}</div>`;
+    corps = choix + syntheseTableaux().map(t => `<div class="card"><h2>${esc(t.titre)}</h2>${tableHtml(t.tete, t.lignes)}</div>`).join("") + lecture;
   } else if (R_TYPE === "action") {
     const A = actionDonnees();
     const enTete = `<dl class="f entete">${A.entete.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v) || "&nbsp;"}</dd>`).join("")}</dl>`;
@@ -308,6 +313,8 @@ function exporterRapport() {
     const aoa = [...entete];
     syntheseTableaux().forEach(t => { aoa.push([t.titre], t.tete, ...t.lignes.map(propre), []); });
     if (R_COMPARER) { const C = comparaisonComptages(); aoa.push(["Comparaison des règles de comptage"], C.tete, ...C.rows); }
+    const bs = bilansPour(R_ANNEE, R_TRIM === "A" ? ["T1", "T2", "T3"] : [R_TRIM], R_TERR);
+    if (bs.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Lecture de terrain : bilans qualitatifs transmis"], [lib], [], TETE_BILANS, ...lignesBilans(bs)]), "Bilans qualitatifs");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "Synthèse"); nom = "synthese-trimestrielle";
   } else if (R_TYPE === "action") {
     const A = actionDonnees();
@@ -333,7 +340,7 @@ function exporterRapport() {
 function blocParcours(j) {
   return `<div style="margin-top:14px"><b style="font-size:13px">Parcours MLDS</b>
     <ul class="tl" style="margin-top:6px">${(j.parcours || []).map(p => `<li><span class="d">${fmt(p.Date_entree)}</span><span class="p" style="background:${p.Date_sortie ? "var(--grey)" : "var(--blue)"}"></span>
-      <span><b>${esc(p.disp.Libelle || "Dispositif")}</b>${p.motifE.Motif ? `<small>Motif d'entrée : ${esc(p.motifE.Motif)}</small>` : ""}${p.Difficultes ? `<small>Difficultés : ${esc(p.Difficultes)}</small>` : ""}
+      <span><b>${esc(p.disp.Libelle || "Dispositif")}</b>${p.motifE.Motif ? `<small>Motif d'entrée : ${esc(p.motifE.Motif)}</small>` : ""}${p.motifAcc ? `<small>Motif d'accompagnement : ${esc(p.motifAcc.Motif)}</small>` : ""}${p.Difficultes ? `<small>Difficultés : ${esc(p.Difficultes)}</small>` : ""}
       ${p.Date_sortie ? `<small>Sortie le ${fmt(p.Date_sortie)} : ${esc(p.Devenir || "devenir non renseigné")}</small>` : `<small><button class="btn-lien" data-clore-parcours="${p.id}">Clore ce parcours</button></small>`}</span></li>`).join("")
       || `<li><span class="d"></span><span></span><span class="vide">Aucun parcours enregistré.</span></li>`}</ul>
     <button class="btn sec" data-inscrire="${j.id}">+ Inscrire dans un dispositif</button></div>`;
@@ -345,6 +352,7 @@ function ouvrirInscription(jid) {
     <label>Date d'entrée<input type="date" name="date" value="${isoDate(aujourdhui())}"></label>
     <label>Structure porteuse<select name="etab"><option value="">—</option>${[...D.etab.values()].sort((a, b) => (a.Nom || "").localeCompare(b.Nom || "")).map(e => `<option value="${e.id}" ${e.id === j.etab ? "selected" : ""}>${esc(e.Nom)}</option>`).join("")}</select></label>
     <label class="full">Motif d'entrée<select name="motif"><option value="">—</option>${[...D.motifsEntree.values()].map(m => `<option value="${m.id}">${esc(m.Motif)}</option>`).join("")}</select></label>
+    <label class="full">Motif d'accompagnement <span class="vide">(actions d'information et sensibilisation)</span><select name="macc"><option value="">—</option>${[...(D.motifsAcc || new Map()).values()].map(m => `<option value="${m.id}">${esc(m.Motif)}</option>`).join("")}</select></label>
     <label class="full">Modalités d'accompagnement<input name="modal" placeholder="2 ou 3 mots"></label>
     <label class="full">Difficultés majeures observées <span class="vide">(micro-lycée)</span><textarea name="diff" rows="2"></textarea></label>
     <label>Examen préparé<select name="exam"><option value=""></option>${["Bac Gen", "Bac Pro", "Bac Tech", "BT", "CAP", "CFG", "DELF", "DNB", "DNB Pro", "Autre"].map(x => `<option>${x}</option>`).join("")}</select></label>
@@ -354,7 +362,7 @@ function ouvrirInscription(jid) {
   bg.querySelector("#fi-ok").onclick = async () => {
     if (!f.disp.value) { bg.querySelector("#fi-msg").textContent = "Choisissez le dispositif."; return; }
     const rec = { Jeune: jid, Dispositif: Number(f.disp.value), Date_entree: versDate(f.date.value), Etablissement: Number(f.etab.value) || 0,
-      Motif_entree: Number(f.motif.value) || 0, Modalites: f.modal.value, Difficultes: f.diff.value, Examen_prepare: f.exam.value || null, Agent: j.Agent_referent || 0 };
+      Motif_entree: Number(f.motif.value) || 0, Modalites: f.modal.value, Motif_accompagnement: Number(f.macc.value) || 0, Difficultes: f.diff.value, Examen_prepare: f.exam.value || null, Agent: j.Agent_referent || 0 };
     try { await ecrire([["AddRecord", "Parcours", null, rec]], () => { D.parcours.push({ id: Date.now(), ...rec }); }); bg.remove(); toast("Inscription enregistrée"); }
     catch (e) { bg.querySelector("#fi-msg").textContent = "Enregistrement refusé : " + e.message; }
   };

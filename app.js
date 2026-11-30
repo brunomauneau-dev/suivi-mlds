@@ -74,7 +74,7 @@ function toast(m) { const e = document.createElement("div"); e.className = "toas
 
 /* ---------- chargement ---------- */
 const TABLES = ["Academies", "Departements", "Bassins", "Etablissements", "Agents", "Motifs", "Types_activite", "Seuils", "Jeunes", "Activites",
-  "Parcours", "Dispositifs", "Motifs_entree", "Classes_origine"];
+  "Parcours", "Dispositifs", "Motifs_entree", "Classes_origine", "Bilans", "Motifs_accompagnement"];
 
 async function charger() {
   try {
@@ -139,6 +139,7 @@ function preparer(b) {
   d.agents.forEach(a => { a.derniere = null; });
   d.acts.forEach(a => { const ag = d.agents.get(a.Agent); if (ag && a.Date && (!ag.derniere || a.Date > ag.derniere)) ag.derniere = a.Date; });
   preparerParcours(d, b);
+  preparerBilans(d, b);
   D = d;
 }
 
@@ -192,6 +193,8 @@ function rendre() {
   if (VUE === "pilotage") v.innerHTML = vuePilotage(lib);
   else if (VUE === "jeunes") v.innerHTML = vueJeunes();
   else if (VUE === "rapports") v.innerHTML = vueRapports();
+  else if (VUE === "journal") v.innerHTML = vueJournal();
+  else if (VUE === "bilans") v.innerHTML = vueBilans();
   else v.innerHTML = vueAgenda();
 }
 
@@ -570,7 +573,8 @@ function preparerDepuisD() {
   preparer({ Academies: [...D.aca.values()], Departements: [...D.dep.values()], Bassins: [...(D.zaps || new Map()).values()], Etablissements: [...D.etab.values()],
     Agents: [...D.agents.values()], Motifs: [...D.motifs.values()], Types_activite: [...D.types.values()], Seuils: [D.seuils],
     Jeunes: D.jeunes, Activites: D.acts, Parcours: D.parcours, Dispositifs: [...D.dispositifs.values()],
-    Motifs_entree: [...D.motifsEntree.values()], Classes_origine: [...D.classes.values()] });
+    Motifs_entree: [...D.motifsEntree.values()], Classes_origine: [...D.classes.values()], Bilans: D.bilans,
+    Motifs_accompagnement: [...(D.motifsAcc || new Map()).values()] });
 }
 
 /* ---------- export Excel ---------- */

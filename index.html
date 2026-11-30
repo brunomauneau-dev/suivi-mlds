@@ -7,8 +7,9 @@
 <script src="https://docs.getgrist.com/grist-plugin-api.js" defer></script>
 <script src="lib/xlsx.full.min.js" defer></script>
 <script src="demo.js?v=2" defer></script>
-<script src="rapports.js?v=4" defer></script>
-<script src="app.js?v=6" defer></script>
+<script src="rapports.js?v=5" defer></script>
+<script src="journal.js?v=1" defer></script>
+<script src="app.js?v=7" defer></script>
 <style>
   :root {
     --bg: #f6f6f6; --card: #ffffff; --text: #1e1e1e; --muted: #666; --line: #e5e5e5;
@@ -182,6 +183,25 @@
   .tbl.prev tr.stot td { background: var(--grey-bg); font-weight: 600; font-size: 12px; }
   .tbl.prev tr.pafi td { border-top: 2px solid var(--line); font-style: italic; }
   .card.comptage { border-color: #c9c9f5; background: #fafaff; }
+  .jour h3 { font-size: 13px; text-transform: capitalize; color: var(--muted); margin: 8px 0 8px; }
+  .jour { display: flex; flex-direction: column; gap: 8px; }
+  .entree { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--grey); border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .entree-tete { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .entree-tete span { color: var(--muted); font-size: 12px; }
+  .entree-lieu { font-size: 13px; }
+  .entree .cr { margin: 2px 0 0; font-size: 14px; max-width: 80ch; }
+  .entree .suite { margin: 0; font-size: 13px; color: var(--amber); }
+  .bilan { display: flex; flex-direction: column; gap: 8px; }
+  .bilan-tete { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .bilan-tete > div { flex: 1; min-width: 0; }
+  .bilan .chiffres { font-size: 12px; }
+  dl.rubriques { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 16px; margin: 4px 0 0; font-size: 14px; }
+  dl.rubriques dt { color: var(--muted); font-size: 13px; }
+  dl.rubriques dd { margin: 0; max-width: 80ch; }
+  @media (max-width: 700px) { dl.rubriques { grid-template-columns: 1fr; } }
+  details.bilan-rap { border-top: 1px solid var(--line); padding: 8px 0; }
+  details.bilan-rap summary { cursor: pointer; }
+  #j-q { flex: 1; min-width: 200px; }
 </style>
 </head>
 <body>
@@ -198,7 +218,9 @@
   <nav class="tabs" id="tabs">
     <button class="tab on" data-v="pilotage">Pilotage</button>
     <button class="tab" data-v="jeunes">Jeunes suivis</button>
+    <button class="tab" data-v="journal">Journal de terrain</button>
     <button class="tab" data-v="agenda">Agenda</button>
+    <button class="tab" data-v="bilans">Bilans</button>
     <button class="tab" data-v="rapports">Rapports</button>
   </nav>
 </header>
