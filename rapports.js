@@ -16,8 +16,8 @@ const COMPTAGES = {
 const COURT_DEVENIR = ["Reprise statut scolaire", "Reprise apprentissage", "Reprise stagiaire form. pro", "Structure de retour à l'école",
   "Service civique", "Emploi", "Dispositif hors EN (PSAD)", "Poursuite action MLDS", "En recherche / attente", "Abandon / injoignable"];
 // en-têtes courts du tableau PRÉVENTION (comme dans le modèle)
-const COURT_MOTIF = { P_MDPH: "MDPH", P_PSY: "PSY", P_MED: "MEDICAL", P_EDUC: "EDUCATIF", P_PJJ: "PJJ", P_ASE: "ASE", P_SOC: "SOCIAL",
-  M_MOTIV: "MOTIVATION SCOLAIRE", M_RUPT_CFA: "RUPTURE CFA", M_ABS: "ABSENTEISME", M_MAL_ETRE: "MAL ETRE", M_LANGUE: "LANGUE",
+const COURT_MOTIF = { P_MDPH: "MDPH", P_MED: "MEDICAL", P_EDUC: "EDUCATIF", P_PJJ: "PJJ", P_ASE: "ASE", P_SOC: "SOCIAL",
+  M_MOTIV: "MOTIVATION SCOLAIRE", M_RUPT_CFA: "RUPTURE CFA", M_ABS: "ABSENTEISME", M_LANGUE: "LANGUE",
   M_ORIENT: "ORIENTATION", M_DIFF_SCOL: "DIFF. SCOL", M_RSA: "RSA", M_PROJET: "TRAVAIL PROJET", M_ESTIME: "ESTIME DE SOI" };
 const courtMotif = m => COURT_MOTIF[m.Code] || (m.Libelle || "").toUpperCase();
 
