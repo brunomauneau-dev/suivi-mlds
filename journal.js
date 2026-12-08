@@ -113,25 +113,25 @@ function vueBilans() {
   const bilans = D.bilans.filter(b => b.Annee_scolaire === an && b.Trimestre === trim);
   const deAgent = id => bilans.find(b => b.Agent === id);
   const transmis = agents.filter(a => (deAgent(a.id) || {}).Statut === "Transmis").length;
-  const brouillons = agents.filter(a => (deAgent(a.id) || {}).Statut === "Brouillon").length;
   return `<div class="bar">
       <select id="b-annee">${[a0, a0 - 1].map(v => o(v, `${v}-${v + 1}`, y)).join("")}</select>
       <select id="b-trim">${TRIMS.map(([k, l]) => o(k, l, trim)).join("")}</select>
       <select id="b-terr">${optionsTerritoire(B_TERR)}</select>
       <button class="btn" id="b-rediger">Rédiger mon bilan</button>
       <button class="btn sec" id="b-export">⤓ Exporter les bilans (Excel)</button></div>
-    <div class="card"><b>${transmis}</b> bilan(s) transmis sur ${agents.length} agent(s) · ${brouillons} brouillon(s) · ${agents.length - transmis - brouillons} non commencé(s)
-      <p class="vide" style="margin-top:6px">Chaque agent rédige un bilan court par trimestre. Il accompagne les chiffres dans les rapports et donne la lecture de terrain que les tableaux ne montrent pas. Ne pas y nommer de jeunes.</p></div>
+    <div class="card"><b>${transmis}</b> bilan(s) transmis sur ${agents.length} agent(s) · ${agents.length - transmis} non transmis
+      <p class="vide" style="margin-top:6px">Chaque agent rédige un bilan court par trimestre. Il accompagne les chiffres dans les rapports et donne la lecture de terrain que les tableaux ne montrent pas. Ne pas y nommer de jeunes.
+      Un brouillon n'est lu que par son auteur : les responsables ne voient un bilan qu'une fois transmis.</p></div>
     ${agents.map(a => carteBilan(a, deAgent(a.id), y, trim)).join("") || `<p class="vide">Aucun agent sur ce territoire.</p>`}`;
 }
 function carteBilan(a, b, y, trim) {
   const dep = D.dep.get(a.Departement) || {}, c = chiffresAgent(a.id, y, trim);
-  const statut = !b ? `<span class="tag wait">Non commencé</span>` : b.Statut === "Transmis" ? `<span class="tag ok">Transmis${b.Date_maj ? " le " + fmt(b.Date_maj) : ""}</span>` : `<span class="tag warn">Brouillon</span>`;
+  const statut = !b ? `<span class="tag wait">Non transmis</span>` : b.Statut === "Transmis" ? `<span class="tag ok">Transmis${b.Date_maj ? " le " + fmt(b.Date_maj) : ""}</span>` : `<span class="tag warn">Brouillon (visible par son auteur seulement)</span>`;
   return `<div class="card bilan">
     <div class="bilan-tete"><div><b>${esc(`${a.Prenom || ""} ${a.Nom || ""}`)}</b> <span class="vide">${esc(dep.Departement || "")}</span></div>${statut}
       <button class="btn-lien" data-bilan-agent="${a.id}">${b ? "Modifier" : "Rédiger"}</button></div>
     <div class="vide chiffres">${c.actions} actions · ${c.heures} h · ${c.jeunes} jeunes rencontrés · ${c.commissions} commissions · ${c.formations} formations dispensées</div>
-    ${b ? `<dl class="rubriques">${RUBRIQUES.filter(([k]) => b[k]).map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(b[k])}</dd>`).join("")}</dl>` : ""}
+    ${b && b.Statut === "Transmis" ? `<dl class="rubriques">${RUBRIQUES.filter(([k]) => b[k]).map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(b[k])}</dd>`).join("")}</dl>` : ""}
   </div>`;
 }
 function ouvrirBilan(agentId) {
@@ -179,7 +179,7 @@ const TETE_BILANS = ["Agent", "Département", "Trimestre", ...RUBRIQUES.map(r =>
 function exporterBilans() {
   if (!window.XLSX) { toast("Export indisponible"); return; }
   const [y, trim, an] = bilanPeriode();
-  const bs = D.bilans.filter(b => b.Annee_scolaire === an && b.Trimestre === trim && dansTerr(B_TERR, b.depId, b.acaId));
+  const bs = D.bilans.filter(b => b.Annee_scolaire === an && b.Trimestre === trim && b.Statut === "Transmis" && dansTerr(B_TERR, b.depId, b.acaId));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[`Bilans qualitatifs · ${an} · ${trim}`], [], [...TETE_BILANS, "Statut"],
     ...bs.map(b => [...lignesBilans([b])[0], b.Statut || ""])]), "Bilans");
