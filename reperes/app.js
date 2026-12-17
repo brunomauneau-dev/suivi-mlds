@@ -1,6 +1,6 @@
 /* REPÈRES · MLDS Nouvelle-Aquitaine — widget Grist.
-   Base : document et widgets du collègue (Normandie, REPÈRES v2), repris tels quels (dossier modules/).
-   Trois espaces : MLDS (fiches du collègue), FSE (participants, dossiers, indicateurs) et Tous (les deux bases réunies, en consultation).
+   Base : document Grist de référence et ses widgets (REPÈRES v2), repris tels quels (dossier modules/).
+   Trois espaces : MLDS (fiches du document de référence), FSE (participants, dossiers, indicateurs) et Tous (les deux bases réunies, en consultation).
    Ce fichier porte l'espace MLDS (liste des fiches, fiche en onglets, scolarité N / N-1 / N-2, suivi des contacts REMÉDIATION),
    l'onglet Démissions (réservé à une personne) et l'administration ; espaces.js porte les espaces FSE et Tous.
    Hors de Grist, le widget tourne en démonstration sur des données fictives (demo-data.js). */
@@ -83,7 +83,7 @@ function cleDemo(nom, prenom, naiss, ine, defaut) {
   return "demo|" + [norm(nom), norm(prenom), naiss || ""].join("|");
 }
 
-/* ====================================================================== règles du collègue (formules du document), utiles à l'écran */
+/* ====================================================================== règles du document de référence (ses formules), utiles à l'écran */
 const STATUT_LIB = { "Hors_dispositif_MLDS": ["Hors dispositif MLDS", "t-hors"], "MLDS_SAS_POsitionnement": ["SAS de positionnement", "t-sas"],
   "MLDS_Remobilisation_&_remise_à_niveau": ["Remobilisation & remise à niveau", "t-remob"], "MLDS_Repréparation_examen": ["Repréparation à l'examen", "t-rep"] };
 function statutDGESCO(val, niveau) {
@@ -127,16 +127,27 @@ const nomJeune = f => [f.Nom, f.Prenom].filter(Boolean).join(" ") || (("Nom" in 
 function badgeStatut(st) { if (!st) return '<span class="tag t-gris">En attente</span>'; const [l, c] = STATUT_LIB[st] || [st, "t-gris"]; return `<span class="tag ${c}">${esc(l)}</span>`; }
 
 /* ====================================================================== chargement */
-const TABLES = ["Saisie", "EPLE", "BEF", "Departements", "Filieres", "Niveau", "Parcours_OF", "Scolarite", "Suivi_contacts", "Demissions", "Autorisations_BEF", "Titulaires_demissions", "Participants_FSE", "Operations_FSE"];
+const TABLES = ["Saisie", "EPLE", "BEF", "Departements", "Filieres", "Niveau", "Parcours_OF", "Scolarite", "Suivi_contacts", "Demissions", "Autorisations_BEF", "Titulaires_demissions", "Participants_FSE", "Operations_FSE",
+  "Journal", "Referents", "Passations", "Motifs_jeune", "Suivi_jeune", "Dispositifs_hors", "Activites_agent", "Transmissions",   // suivi détaillé (suivi.js) : absent du document, il n'apparaît pas
+  "Tous_EPLE"];   // document de référence : ses autorisations désignent les établissements dans Tous_EPLE
+let PRESENT = new Set();   // tables effectivement présentes (et lisibles) dans le document ouvert
+// clé « jeune » quand le document n'a pas de colonne Cle_jeune (document de référence) : même règle, calculée ici
+const cleCalculee = f => (!f.Nom && !f.Prenom) ? (f.INE ? "ine|" + norm(f.INE) : "f" + f.id) : "nom|" + [norm(f.Nom), norm(f.Prenom), f.Date_naissance || ""].join("|");
+// établissement d'une ligne d'autorisations : Ref:EPLE chez nous, Ref:Tous_EPLE dans le document de référence
+const epleAut = id => !id ? null : /Tous_EPLE/.test(((META.Autorisations_BEF || {}).EPLE_Texte || {}).type || "") ? (T.Tous_EPLE || []).find(e => e.id === id) || null : IX.eple.get(id) || null;
+const colonneExiste = (t, c) => !META[t] || !!META[t][c];
 async function charger() {
   const res = await Promise.all(TABLES.map(lire));
   TABLES.forEach((t, i) => T[t] = res[i]);
+  PRESENT = new Set(TABLES.filter((t, i) => res[i]));
+  if (T.Saisie && !colonneExiste("Saisie", "Cle_jeune")) T.Saisie.forEach(f => { f.Cle_jeune = cleCalculee(f); });
   const fichesLisibles = !!T.Saisie;
   ["Saisie", "Parcours_OF", "Scolarite", "Suivi_contacts", "EPLE", "BEF", "Departements", "Filieres", "Niveau"].forEach(t => { if (!T[t]) T[t] = []; });
   IX = { eple: idx(T.EPLE), bef: idx(T.BEF), dep: idx(T.Departements), fil: idx(T.Filieres), niv: idx(T.Niveau), fiche: idx(T.Saisie) };
   // la personne connectée : sa ligne d'autorisations (chacun ne lit que la sienne ; l'administration les lit toutes)
   const aut = T.Autorisations_BEF || [];
-  const admin = DEMO || aut.some(a => a.Temoin_admin === true);
+  // administration : témoin du kit ; sans cette colonne (document de référence), qui lit toutes les lignes est propriétaire ou gestionnaire
+  const admin = DEMO || (colonneExiste("Autorisations_BEF", "Temoin_admin") ? aut.some(a => a.Temoin_admin === true) : aut.length > 1);
   const ligne = !admin && aut.length === 1 ? aut[0] : null;
   const role = DEMO ? "Démonstration" : ligne ? ligne.Role : admin ? "Administration" : "";
   const roleFSE = ["Agent FSE", "Gestionnaire FSE"].includes(role);
@@ -153,7 +164,7 @@ async function charger() {
   };
   ["Participants_FSE", "Operations_FSE"].forEach(t => { if (!T[t]) T[t] = []; });
   IX.op = idx(T.Operations_FSE); IX.pfse = idx(T.Participants_FSE);
-  // jeunes : fiches regroupées par la clé du collègue (nom + prénom + date de naissance)
+  // jeunes : fiches regroupées par la clé du document de référence (nom + prénom + date de naissance)
   const parCle = new Map();
   T.Saisie.forEach(f => { const k = f.Cle_jeune || "f" + f.id; if (!parCle.has(k)) parCle.set(k, []); parCle.get(k).push(f); });
   JEUNES = [...parCle.entries()].map(([cle, fs]) => {
@@ -189,13 +200,13 @@ window.addEventListener("popstate", e => { if (e.state) { ({ VUE, CLE, FICHE, ON
 
 const ESPACES = [["mlds", "MLDS"], ["fse", "FSE"], ["tous", "Tous"]];
 // chaque vue appartient à un espace ; les vues de détail se rattachent à l'onglet de leur liste
-const VUE_ESP = { fiches: "mlds", fiche: "mlds", tableaux: "mlds", synthese: "mlds", dgesco: "mlds", of: "mlds", import: "mlds",
+const VUE_ESP = { fiches: "mlds", fiche: "mlds", suivi: "mlds", saisie: "mlds", agents: "mlds", agent: "mlds", comptage: "mlds", tableaux: "mlds", synthese: "mlds", dgesco: "mlds", of: "mlds", import: "mlds",
   participants: "fse", participant: "fse", dossiers: "fse", indicateurs: "fse", operations: "fse",
   tous: "tous", jeune: "tous", ensemble: "tous", demissions: "tous", admin: "tous" };
-const PARENT = { fiche: "fiches", participant: "participants", jeune: "tous" };
+const PARENT = { fiche: "fiches", participant: "participants", jeune: "tous", agent: "agents" };
 const espaceDe = v => VUE_ESP[v] || "mlds";
 const ONGLETS_NAV = esp => esp === "mlds" ? [
-    ["fiches", "✍️ Fiches MLDS"], ["tableaux", "📊 Tableaux de bord"], ["synthese", "📊 Synthèse des accompagnements"],
+    ["fiches", "✍️ Fiches MLDS"], ...(SUIVI_OK() ? [["suivi", "🧵 Suivi des jeunes"], ["saisie", "📝 Saisie"], ["agents", "👥 Agents" + (!MOI.lecture && sNonLus(moiAgent()) ? ` <span class="badge">${sNonLus(moiAgent())}</span>` : "")], ["comptage", "📊 Traces et motifs"]] : []), ["tableaux", "📊 Tableaux de bord"], ["synthese", "📊 Synthèse des accompagnements"],
     ["dgesco", "🕵️ Enquête DGESCO"], ["of", "🕵️ Enquête OF"], ["sep"], ...(MOI.admin || !MOI.lecture ? [["import", "🛠️ Import CSV"]] : [])]
   : esp === "fse" ? [["participants", "✍️ Participants FSE"], ["dossiers", "📋 Pièces justificatives"], ["indicateurs", "📊 Indicateurs FSE"],
     ["sep"], ["operations", "🛠️ Opérations"]]
@@ -210,7 +221,7 @@ function rendre() {
   const permises = ONGLETS_NAV(ESP).map(x => x[0]).filter(v => v !== "sep");
   if (!permises.includes(PARENT[VUE] || VUE)) VUE = permises[0];
   document.body.className = "esp-" + ESP;
-  document.getElementById("espaces").innerHTML = ESPACES.map(([k, l]) => MOI.espaces[k]
+  document.getElementById("espaces").innerHTML = ESPACES.filter(([k]) => MOI.espaces[k] || k !== "fse" || PRESENT.has("Participants_FSE")).map(([k, l]) => MOI.espaces[k]
     ? `<button data-espace="${k}" class="${ESP === k ? "on" : ""}">${l}</button>`
     : `<button class="ferme" disabled title="Vous ne saisissez pas dans cet espace">${l} 🔒</button>`).join("");
   document.getElementById("nav").innerHTML = ONGLETS_NAV(ESP).map(([v, l]) => v === "sep" ? '<span class="sep"></span>' :
@@ -220,7 +231,8 @@ function rendre() {
     l ? `${l.Courriel} · ${l.Role}${l.BEF && IX.bef.get(l.BEF) ? " · BEF " + IX.bef.get(l.BEF).Nom : l.Academie_eff ? " · académie de " + l.Academie_eff : ""}` : MOI.role;
   const v = document.getElementById("vue");
   const vuesEspaces = { participants: vueParticipants, participant: vueParticipant, dossiers: vueDossiers, indicateurs: vueIndicateurs,
-    operations: vueOperations, tous: vueTous, jeune: vueJeune, ensemble: vueEnsemble };
+    operations: vueOperations, tous: vueTous, jeune: vueJeune, ensemble: vueEnsemble, suivi: vueSuivi, comptage: vueComptageSuivi, saisie: vueSaisie, agents: vueAgents, agent: vueAgent };
+  majSuivi();
   if (vuesEspaces[VUE]) v.innerHTML = vuesEspaces[VUE]();
   else if (VUE === "fiches") v.innerHTML = vueFiches();
   else if (VUE === "fiche") v.innerHTML = vueFiche();
@@ -229,7 +241,7 @@ function rendre() {
   else lancerModule(v, VUE);
 }
 
-/* ====================================================================== modules du collègue */
+/* ====================================================================== modules du document de référence */
 function lancerModule(zone, k) {
   const M = window.REPERES_MODULES[k];
   if (!M) { zone.innerHTML = '<p class="vide">Module introuvable.</p>'; return; }
@@ -403,20 +415,22 @@ function vueFiche() {
   const a = age(base.Date_naissance);
   const ini = initiales(base);
   const ongl = [["entretien", "① Entretien EDS/EDP"], ["accompagnement", "② Accompagnement"], ["finale", "③ Situation finale"],
-    ["of", "Parcours OF"], ["scolarite", "Scolarité N / N-1 / N-2"], ["suivi", "Suivi (contacts)"]];
+    ["of", "Parcours OF"], ...(PRESENT.has("Scolarite") ? [["scolarite", "Scolarité N / N-1 / N-2"]] : []), ...(PRESENT.has("Suivi_contacts") ? [["suivi", "Suivi (contacts)"]] : [])];
+  if (SUIVI_OK() && j) { ongl.unshift(["fil", "🧵 Fil du suivi"]); const k = ongl.findIndex(o => o[0] === "suivi"); if (k >= 0) ongl.splice(k, 1); }   // le journal reprend le suivi des contacts
   const ro = MOI.lecture;
   let corps;
   if (["entretien", "accompagnement", "finale"].includes(ONGLET)) corps = ongletForm(f, ONGLET, ro, nouvelle);
   else if (nouvelle) corps = '<p class="vide">Enregistrez d\'abord l\'entretien.</p>';
   else if (ONGLET === "scolarite") corps = ongletScolarite(j, ro);
   else if (ONGLET === "suivi") corps = ongletSuivi(j, ro);
+  else if (ONGLET === "fil") corps = SUIVI_OK() ? ongletFil(j) : ongletSuivi(j, ro);
   else corps = ongletOF(j, ro);
   return `<div class="bar"><button class="btn sec petit" data-retour>‹ Retour</button></div>
   <div class="tete"><div class="av">${esc(ini || "?")}</div><div><b>${esc(nouvelle && !j ? "Nouvelle fiche" : nomJeune(base))}</b>
     ${j && j.of ? '<span class="tag t-of">Jeune OF</span>' : ""} ${j && j.fse ? `<button class="tag t-fse lien-tag" data-voir-jeune="${esc(j.cle)}">aussi suivi en FSE ›</button>` : ""} ${base.Statut_jeune ? `<span class="tag t-gris">${esc(base.Statut_jeune)}</span>` : ""}
     <div class="meta">${[a !== null ? a + " ans" : "", base.INE ? "INE " + base.INE : "", IX.bef.get(base.BEF) ? "BEF " + IX.bef.get(base.BEF).Nom : "",
-      j ? j.fiches.length + " entretien(s)" : ""].filter(Boolean).map(esc).join(" · ")}</div></div>
-    <div class="act"><button class="btn sec" onclick="print()">🖨 Imprimer</button></div></div>
+      j ? j.fiches.length + " entretien(s)" : "", ].filter(Boolean).map(esc).join(" · ")}${j && SUIVI_OK() && referentDe(j) ? " · référent : " + sAg(referentDe(j)) : ""}</div>${j && SUIVI_OK() ? chipsMotifs(j) : ""}</div>
+    <div class="act">${j && SUIVI_OK() ? boutonsSuivi(j) : ""}<button class="btn sec" onclick="print()">🖨 Imprimer</button></div></div>
   ${j ? `<div class="pilules"><span class="note">Entretiens :</span>${j.fiches.map(x => `<button class="pilule ${!nouvelle && x.id === f.id ? "on" : ""}" data-choisir-fiche="${x.id}">${fmt(x.Date_entretien) || "sans date"}${x.Type_entretien ? " · " + esc(x.Type_entretien.replace("Entretien de ", "")) : ""}</button>`).join("")}
     ${ro ? "" : `<button class="pilule ${nouvelle ? "on" : ""}" data-nouvel-entretien>+ nouvel entretien</button>`}</div>` : ""}
   <div class="onglets">${ongl.map(([k, l]) => `<button data-onglet="${k}" class="${ONGLET === k ? "on" : ""}">${l}</button>`).join("")}</div>
@@ -431,7 +445,7 @@ function ongletForm(f, k, ro, nouvelle) {
   const calc = k === "entretien" ? `<div class="calc"><h4>Calculé automatiquement</h4>
       <p>Âge : <b>${age(f.Date_naissance) ?? "—"}</b>${f.Date_naissance ? ` · ${age(f.Date_naissance) >= 16 && age(f.Date_naissance) < 18 ? "16-17 ans : vérifier l'obligation de formation" : ""}` : ""}</p>
       <p>Statut DGESCO : ${badgeStatut(f.Statut_DGESCO)} <span class="note">(après l'onglet ②)</span></p>
-      <p class="note">Les calculs sont ceux du document (formules du collègue : statut DGESCO, catégorie de niveau, durée de prise en charge, alerte BEF).</p></div>` : "";
+      <p class="note">Les calculs sont ceux du document (formules du document de référence : statut DGESCO, catégorie de niveau, durée de prise en charge, alerte BEF).</p></div>` : "";
   const rubs = RUBRIQUES[k].map(([titre, cols]) => {
     const ch = cols.map(c => champ("Saisie", c, f[c], ro)).join("");
     return ch ? `<div class="rub">${esc(titre)}</div>${ch}` : "";
@@ -478,7 +492,7 @@ function ongletScolarite(j, ro) {
    ${(() => { const deps = new Set(rows.filter(s => s.Annee === ann).map(s => s.Dept_etab).filter(Boolean));
       const ch = rows.filter(s => s.Annee === ann).length > 1;
       return ch || deps.size > 1 ? `<div class="carte ctrl" style="margin-top:12px"><h3>À vérifier</h3>${ch ? "<p>Plusieurs établissements cette année.</p>" : ""}${deps.size > 1 ? "<p>Changement de département en cours d'année : vérifier le BEF de rattachement de la fiche.</p>" : ""}</div>` : ""; })()}
-   <p class="note">Les 4 colonnes « N-1 » de la fiche (onglet ①) restent disponibles pour l'enquête et les tableaux du collègue.</p>`;
+   <p class="note">Les 4 colonnes « N-1 » de la fiche (onglet ①) restent disponibles pour l'enquête et les tableaux de bord.</p>`;
 }
 function formScol(s, j) {
   const fiches = j.fiches;
@@ -521,7 +535,7 @@ function ouvrirSuivi() {
   };
 }
 
-/* ---------- parcours OF (table du collègue) */
+/* ---------- parcours OF (table du document de référence) */
 function ongletOF(j, ro) {
   const rows = (T.Parcours_OF || []).filter(s => j.fiches.some(f => f.id === s.Fiche)).sort((a, b) => (b.Date_entree || 0) - (a.Date_entree || 0));
   return `<h3 style="margin-top:0">Entrées en dispositif ou en solution (obligation de formation) ${ro ? "" : '<button class="btn sec petit" data-ajout-of>+ Ajouter</button>'}</h3>
@@ -657,17 +671,19 @@ let K = { texte: "", pret: null, bilan: "" };
 function vueAdmin() {
   const A = (T.Autorisations_BEF || []).slice().sort((a, b) => (a.Role || "").localeCompare(b.Role || "") || (a.Courriel || "").localeCompare(b.Courriel || ""));
   const perim = a => a.Role === "DRAIO" ? "Région, lecture" : a.Role === "CSAIO" ? `Académie de ${a.Academie_eff || "?"}, lecture` : a.Role === "IEN-IO" ? `Département ${(IX.dep.get(a.Dept) || {}).Nom || a.Departement || "?"}`
-    : a.Role === "Gestionnaire" ? "Autorisations" : a.Role === "Gestionnaire FSE" ? "Région, FSE (lecture), opérations" : a.Role === "Chef d'établissement" ? (IX.eple.get(a.EPLE_Texte) || {}).Nom || "EPLE ?" : ["RDS", "Psy-EN"].includes(a.Role) ? `${liste(a.EPLE_Liste).length + (a.EPLE_Texte ? 1 : 0)} EPLE` :
+    : a.Role === "Gestionnaire" ? "Autorisations" : a.Role === "Gestionnaire FSE" ? "Région, FSE (lecture), opérations" : a.Role === "Chef d'établissement" ? (epleAut(a.EPLE_Texte) || {}).Nom || "EPLE ?" : ["RDS", "Psy-EN"].includes(a.Role) ? `${liste(a.EPLE_Liste).length + (a.EPLE_Texte ? 1 : 0)} EPLE` :
     `BEF ${(IX.bef.get(a.BEF) || {}).Nom || "?"}${a.BEF_2 ? " + " + (IX.bef.get(a.BEF_2) || {}).Nom : ""}`;
+  // document de référence : ni accès nominatif ni espace FSE, ces colonnes n'ont pas de sens
+  const nomi = colonneExiste("Autorisations_BEF", "Acces_nominatif"), espa = PRESENT.has("Participants_FSE");
   return `<div class="carte"><h3>Autorisations <small>table Autorisations_BEF · ${A.length} personne(s)</small></h3>
     <p class="note">Fichier « 4_autorisations » du kit (Courriel;Role;BEF;Departement;BEF_secondaire;EPLE;Academie;Espaces). « Espaces » est facultatif : « MLDS+FSE » pour un CMLDS ou un DCIO qui saisit aussi en FSE ; les rôles Agent FSE et Gestionnaire FSE sont rattachés au FSE d'office. L'import ajoute et met à jour, il ne supprime jamais. Ensuite, partagez le document Grist avec les nouvelles adresses.</p>
     <div class="bar"><label class="btn sec" style="font-weight:600">Choisir le fichier<input type="file" accept=".csv" id="kit-fichier" hidden></label>
       <button class="btn sec" id="kit-verif" ${K.texte ? "" : "disabled"}>Vérifier (ne modifie rien)</button><button class="btn" id="kit-appliquer" ${K.pret ? "" : "disabled"}>Appliquer</button></div>
     ${K.bilan ? `<pre class="bilan">${esc(K.bilan)}</pre>` : ""}
-    <div class="defile" style="max-height:60vh"><table class="t"><thead><tr><th>Courriel</th><th>Rôle</th><th>Périmètre</th><th>Accès nominatif</th><th>Espaces</th></tr></thead><tbody>
+    <div class="defile" style="max-height:60vh"><table class="t"><thead><tr><th>Courriel</th><th>Rôle</th><th>Périmètre</th>${nomi ? "<th>Accès nominatif</th>" : ""}${espa ? "<th>Espaces</th>" : ""}</tr></thead><tbody>
     ${A.map(a => `<tr><td>${esc(a.Courriel || "")}</td><td><span class="tag ${["CMLDS", "DCIO", "IEN-IO", "Psy-EN", "RDS", "Chef d'établissement"].includes(a.Role) ? "t-hors" : "t-gris"}">${esc(a.Role || "aucun")}</span></td>
-      <td>${esc(perim(a))}</td><td>${a.Acces_nominatif ? "oui" : '<span class="msg">non</span>'}</td><td>${esc(espacesDe(a))}</td></tr>`).join("")}</tbody></table></div></div>
-  <div class="carte"><h3>Onglet Démissions</h3><p>Le titulaire est l'adresse inscrite dans la table <b>Titulaires_demissions</b>, modifiable par le propriétaire du document seulement (page 🔒 « Titulaire des démissions »).</p></div>`;
+      <td>${esc(perim(a))}</td>${nomi ? `<td>${a.Acces_nominatif ? "oui" : '<span class="msg">non</span>'}</td>` : ""}${espa ? `<td>${esc(espacesDe(a))}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>
+  ${!PRESENT.has("Demissions") ? "" : `<div class="carte"><h3>Onglet Démissions</h3><p>Le titulaire est l'adresse inscrite dans la table <b>Titulaires_demissions</b>, modifiable par le propriétaire du document seulement (page 🔒 « Titulaire des démissions »).</p></div>`}`;
 }
 function espacesDe(a) {
   if (["Agent FSE", "Gestionnaire FSE"].includes(a.Role)) return "FSE";
@@ -682,7 +698,8 @@ function preparerAutorisations(txt) {
   const ROLES = ((META.Autorisations_BEF || {}).Role || {}).choices || [];
   const kbef = v => norm(v).replace(/^bef\s+((de la|de l'|du|des|de|d')\s*)?/, "");
   const bef = v => v ? T.BEF.find(b => kbef(b.Nom) === kbef(v)) : null;
-  const etab = v => v ? (T.EPLE.find(e => e.UAI && norm(e.UAI) === norm(v)) || T.EPLE.find(e => norm(e.Nom) === norm(v))) : null;
+  const ref = /Tous_EPLE/.test(((META.Autorisations_BEF || {}).EPLE_Texte || {}).type || "") ? (T.Tous_EPLE || []) : T.EPLE;
+  const etab = v => v ? (ref.find(e => (e.UAI || e.Code_Etablissement) && norm(e.UAI || e.Code_Etablissement) === norm(v)) || ref.find(e => norm(e.Nom) === norm(v))) : null;
   const exist = new Map((T.Autorisations_BEF || []).map(a => [norm(a.Courriel), a]));
   rows.slice(1).forEach((r, k) => {
     const v = n => c(n) >= 0 ? (r[c(n)] || "").trim() : ""; const ou = `ligne ${k + 2}`;
@@ -696,6 +713,10 @@ function preparerAutorisations(txt) {
     const rec = { Courriel: mail, Role: role, BEF: b ? b.id : 0, BEF_2: b2 ? b2.id : 0, Departement: v("Departement"), Academie: v("Academie") || null,
       Acces_nominatif: role !== "CSAIO", Saisie_FSE: /fse/i.test(v("Espaces")) && ["CMLDS", "DCIO"].includes(role) };
     if (role === "Chef d'établissement") rec.EPLE_Texte = ep[0] ? ep[0][1].id : 0; else rec.EPLE_Liste = ep.length ? ["L", ...ep.map(x => x[1].id)] : null;
+    // document de référence : BEF en texte (BEF_Texte, BEF_Texte_2) ; on n'écrit que les colonnes qui existent
+    if (colonneExiste("Autorisations_BEF", "BEF_Texte")) rec.BEF_Texte = b ? b.Nom : "";
+    if (!colonneExiste("Autorisations_BEF", "BEF_2") && colonneExiste("Autorisations_BEF", "BEF_Texte_2")) rec.BEF_Texte_2 = b2 ? b2.Nom : "";
+    Object.keys(rec).forEach(k => { if (!colonneExiste("Autorisations_BEF", k)) delete rec[k]; });
     lignesOk.push({ rec, existant: exist.get(norm(mail)) });
   });
   return { erreurs, lignes: lignesOk };
@@ -709,7 +730,7 @@ document.addEventListener("click", async e => {
   if (d.espace) return aller(ONGLETS_NAV(d.espace).find(x => x[0] !== "sep")[0]);
   if (d.voirJeune) return aller("jeune", { CLE: d.voirJeune });
   if (d.nav) return aller(d.nav);
-  if (d.jeune) return aller("fiche", { CLE: d.jeune, FICHE: (JEUNES.find(j => j.cle === d.jeune) || {}).der?.id });
+  if (d.jeune) return aller("fiche", { CLE: d.jeune, FICHE: (JEUNES.find(j => j.cle === d.jeune) || {}).der?.id, ONGLET: SUIVI_OK() ? "fil" : "entretien" });
   if ("retour" in d) { if (history.state) history.back(); else aller("fiches"); return; }
   if (d.onglet) { ONGLET = d.onglet; try { history.replaceState(etat(), ""); } catch (err) { /* */ } return rendre(); }
   if (d.choisirFiche) { FICHE = Number(d.choisirFiche); try { history.replaceState(etat(), ""); } catch (err) { /* */ } return rendre(); }
@@ -770,7 +791,7 @@ async function demarrer() {
   try {
     if (DEMO) {
       await new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "demo-data.js?v=3"; s.onload = ok; s.onerror = () => ko(new Error("données de démonstration introuvables")); document.head.appendChild(s); });
-      API = apiDemo(window.REPERES_DEMO); recalculerDemo(window.REPERES_DEMO);
+      API = apiDemo(window.REPERES_DEMO); recalculerDemo(window.REPERES_DEMO); semerSuivi(window.REPERES_DEMO);
       document.getElementById("bandeau").textContent = "Démonstration hors de Grist : données entièrement fictives, rien n'est enregistré durablement.";
     } else {
       grist.ready({ requiredAccess: "full" }); API = grist.docApi;

@@ -1,0 +1,814 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Test suivi REPÈRES</title><meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bleu:#16537F;--bleu2:#2a78d6;--nuit:#0f3f62;--fond:#f4f3ef;--carte:#fff;--trait:#e1e0d9;--gris:#5f5e5a;--texte:#1b1b1a;
+ --vert:#1d7a46;--vertf:#d6efdf;--orange:#b5650d;--orangef:#fde9cf;--rouge:#b3261e;--rougef:#fde8e7;--violet:#6b46c1;--violetf:#efe8fb;--bleuf:#e8f0fa;--champ:#fff;--calc:#f2f7fc;
+ --fse:#0e7c74;--fsenuit:#0a5e58;--fsef:#dff2ef;--tous:#3b3b38;--tousnuit:#262624}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fond:#1d1d1b;--carte:#262624;--trait:#3a3a37;--gris:#a9a8a2;--texte:#ecebe6;--champ:#1f1f1d;--calc:#1f2a35;--bleuf:#1d2f45;--vertf:#1d3a2a;--orangef:#43301a;--rougef:#45211f;--violetf:#2f2546;--fsef:#183a36}}
+:root[data-theme="dark"]{--fond:#1d1d1b;--carte:#262624;--trait:#3a3a37;--gris:#a9a8a2;--texte:#ecebe6;--champ:#1f1f1d;--calc:#1f2a35;--bleuf:#1d2f45;--vertf:#1d3a2a;--orangef:#43301a;--rougef:#45211f;--violetf:#2f2546;--fsef:#183a36}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font-family:system-ui,'Segoe UI',Arial,sans-serif;font-size:13px}
+header{background:var(--bleu);color:#fff;padding:9px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header b{font-size:16px}header .moi{margin-left:auto;font-size:12px;opacity:.92}
+nav{display:flex;gap:2px;background:var(--nuit);padding:0 10px;overflow-x:auto}
+nav button{background:none;border:0;color:#cfe0ee;padding:9px 12px;font:inherit;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button.on{color:#fff;border-color:#f2b705;font-weight:600}nav .sep{flex:1}
+#bandeau:empty{display:none}#bandeau{padding:8px 16px;background:#fff8e1;color:#6b4a00;border-bottom:1px solid #f2d48a}
+main{padding:14px 16px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.bar label{color:var(--gris)}
+select,input,textarea{font:inherit;padding:5px 8px;border:1px solid #c9c8c0;border-radius:6px;background:var(--champ);color:var(--texte)}
+textarea{width:100%;min-height:52px;resize:vertical}
+.btn{background:var(--bleu);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--carte);color:var(--bleu);border:1px solid var(--bleu)}.btn.petit{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.lien{background:none;border:0;color:var(--bleu2);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tuile{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:9px 13px;cursor:default}
+.tuile b{display:block;font-size:22px}.tuile span{color:var(--gris);font-size:12px}.tuile.alerte{border-left:4px solid var(--orange)}
+.tuile.clic{cursor:pointer}.tuile.clic:hover{border-color:var(--bleu2)}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:13px;margin-bottom:12px}
+.carte h3{margin:0 0 10px;font-size:14px;color:var(--bleu);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.carte h3 small{font-weight:400;color:var(--gris)}
+.defile{overflow:auto}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--trait);padding:6px 8px;text-align:left;vertical-align:top}
+table.t thead th{color:var(--gris);font-weight:600;font-size:12px;background:var(--fond);position:sticky;top:0}
+table.t tbody tr.clic{cursor:pointer}table.t tbody tr.clic:hover{background:var(--bleuf)}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.t-hors{background:var(--bleuf);color:#1d4f8a}.t-sas{background:var(--violetf);color:var(--violet)}.t-remob{background:var(--vertf);color:var(--vert)}
+.t-rep{background:var(--orangef);color:var(--orange)}.t-of{background:var(--rougef);color:var(--rouge)}.t-gris{background:var(--fond);color:var(--gris)}.t-fse{background:var(--fsef);color:var(--fse)}.t-mlds{background:var(--bleuf);color:var(--bleu)}.tuile.fse{border-left:4px solid var(--fse)}.tuile.mlds{border-left:4px solid var(--bleu)}
+button.lien-tag{border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:600}
+.etapes{display:inline-flex;gap:4px}.etapes i{font-style:normal;width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ok{background:var(--vertf);color:var(--vert)}.afaire{background:var(--orangef);color:var(--orange)}.na{background:var(--fond);color:#aaa}
+.vide{color:var(--gris)}.note{color:var(--gris);font-size:12px}
+.tete{display:flex;align-items:center;gap:13px;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:11px 15px;margin-bottom:10px;flex-wrap:wrap}
+.tete .av{width:42px;height:42px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.tete b{font-size:17px}.tete .meta{color:var(--gris)}.tete .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pilules{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.pilule{border:1px solid var(--trait);background:var(--carte);border-radius:16px;padding:4px 11px;cursor:pointer;font:inherit;color:var(--texte)}
+.pilule.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}
+.onglets{display:flex;gap:5px;margin-bottom:0;flex-wrap:wrap}
+.onglets button{padding:8px 13px;border-radius:8px 8px 0 0;background:var(--trait);color:var(--gris);font:inherit;font-weight:600;border:1px solid transparent;cursor:pointer}
+.onglets button.on{background:var(--carte);color:var(--bleu);border-color:var(--trait);border-bottom-color:var(--carte)}
+.cadre-onglet{border-top-left-radius:0}
+.grille{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:12px}
+@media (max-width:900px){.grille{grid-template-columns:1fr}}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+.form label{display:flex;flex-direction:column;gap:4px;color:var(--gris);font-size:12px}
+.form label.large{grid-column:1/-1}
+.form .ro{padding:6px 8px;border:1px dashed var(--trait);border-radius:6px;color:var(--texte);min-height:30px;background:var(--calc)}
+.rub{grid-column:1/-1;font-weight:700;color:var(--bleu);border-bottom:2px solid var(--bleuf);padding-bottom:4px;margin-top:6px;font-size:13px}
+.cases{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--texte);font-size:13px}.cases label{flex-direction:row;align-items:center;gap:4px;color:var(--texte);font-size:13px}
+.calc{background:var(--calc);border:1px dashed #9cc0e3;border-radius:8px;padding:12px;margin-bottom:12px}.calc h4{margin:0 0 8px;color:var(--bleu)}.calc p{margin:4px 0}
+.pied{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px}.msg{color:var(--rouge)}.msg.ok{color:var(--vert);background:none}
+.ctrl{border-left:4px solid var(--orange)}
+.perso{background:#fff8e1;border-color:#f2d48a;color:#5b4300}
+.frise{display:flex;height:30px;border-radius:6px;overflow:hidden;font-size:11px;color:#fff;font-weight:600}
+.frise div{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 4px;border-right:1px solid rgba(255,255,255,.5)}
+.modal-fond{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:20;overflow:auto}
+.modal{background:var(--carte);border-radius:10px;padding:16px;max-width:760px;width:100%;box-shadow:0 6px 30px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 12px;color:var(--bleu)}
+pre.bilan{background:var(--fond);padding:10px;border-radius:6px;white-space:pre-wrap;font-size:12px;max-height:300px;overflow:auto}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--vert);color:#fff;padding:9px 14px;border-radius:8px;z-index:30}
+.module{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:4px}
+@media print{header,nav,.onglets,.pied,.pilules,.tete .act{display:none!important}body{background:#fff}}
+/* espaces : sélecteur et couleurs */
+.espaces{display:flex;background:rgba(255,255,255,.14);border-radius:8px;padding:3px;gap:3px}
+.espaces button{background:none;border:0;padding:5px 14px;border-radius:6px;font:inherit;font-weight:600;color:#dfe9f2;cursor:pointer}
+.espaces button.on{background:#fff;color:var(--bleu)}.espaces button.ferme{opacity:.45;cursor:not-allowed}
+body.esp-fse header{background:var(--fse)}body.esp-fse nav{background:var(--fsenuit)}body.esp-fse .espaces button.on{color:var(--fse)}
+body.esp-tous header{background:var(--tous)}body.esp-tous nav{background:var(--tousnuit)}body.esp-tous .espaces button.on{color:var(--tous)}
+body.esp-fse .btn{background:var(--fse)}body.esp-fse .btn.sec{background:var(--carte);color:var(--fse);border-color:var(--fse)}
+body.esp-fse .tete .av{background:var(--fse)}body.esp-tous .tete .av{background:var(--tous)}
+body.esp-fse .rub,body.esp-fse .carte h3{color:var(--fse)}body.esp-fse .rub{border-bottom-color:var(--fsef)}
+.btn.fse{background:var(--fse)}
+.pastille{display:inline-block;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;white-space:nowrap}
+.p-mlds{background:var(--bleuf);color:var(--bleu)}.p-fse{background:var(--fsef);color:var(--fse)}.p-vide{background:var(--fond);color:#999;font-weight:400}
+.volets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}@media (max-width:900px){.volets{grid-template-columns:1fr}}
+.volet{border:1px solid var(--trait);border-radius:8px;overflow:hidden;background:var(--carte)}
+.volet .vt{padding:8px 12px;color:#fff;font-weight:700;display:flex;justify-content:space-between;align-items:center}.volet .vt small{font-weight:400;opacity:.9}
+.vt.mlds{background:var(--bleu)}.vt.fse{background:var(--fse)}.volet .vc{padding:12px}
+hr.sep-volet{border:0;border-top:1px dashed var(--trait);margin:12px 0}
+.frise2 div{display:grid;grid-template-columns:95px 60px 1fr;gap:8px;padding:5px 0;border-bottom:1px solid var(--trait);align-items:center}
+.venn{position:relative;height:150px;margin:4px 0 8px}
+.venn i{position:absolute;top:10px;width:58%;height:130px;border-radius:50%}
+.venn .va{left:2%;background:var(--bleuf)}.venn .vb{left:40%;background:var(--fsef);opacity:.85}
+.venn .vn{position:absolute;top:44px;background:none;border:0;cursor:pointer;text-align:center;color:var(--texte);font:inherit}
+.venn .vn b{display:block;font-size:22px}.venn .vn small{color:var(--gris);font-weight:600}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grille3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+@media (max-width:900px){.grille2{grid-template-columns:1fr}}
+.barre{display:grid;grid-template-columns:minmax(120px,190px) 1fr 40px;gap:8px;align-items:center;margin:4px 0}
+.barre i{display:block;height:12px;background:var(--fse);border-radius:0 4px 4px 0}.barre b{text-align:right;font-weight:600}
+table.t td.n,table.t th.n{text-align:right}table.t td.c,table.t th.c{text-align:center}table.t tr.fort td{font-weight:700;background:var(--fond)}
+.volet-mini p{margin:5px 0}
+body{padding:0}
+.ecran{max-width:1180px;margin:0 auto 34px;border:1px solid var(--trait);border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);background:var(--fond)}
+.legende{max-width:1180px;margin:26px auto 10px;padding:0 4px}
+.legende h2{margin:0 0 4px;font-size:18px;color:var(--bleu)}.legende p{margin:0;color:var(--gris);max-width:820px;line-height:1.5}
+.titre-maq{max-width:1180px;margin:22px auto 0;padding:0 4px}.titre-maq h1{margin:0;font-size:24px}.titre-maq p{color:var(--gris);margin:6px 0 0;max-width:820px;line-height:1.5}
+.nouveau{display:inline-block;background:#f2b705;color:#3a2b00;font-size:10px;font-weight:700;border-radius:8px;padding:1px 6px;margin-left:5px;vertical-align:middle}
+.actions-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+@media (max-width:700px){.actions-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.act-btn{border:1px solid var(--trait);background:var(--carte);border-radius:8px;padding:10px 8px;font:inherit;color:var(--texte);text-align:left;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:48px}
+.act-btn i{font-style:normal;font-size:18px}.act-btn.on{border:2px solid var(--bleu);background:var(--bleuf);font-weight:600}
+.lbl{font-size:12px;color:var(--gris);margin:4px 0 6px;font-weight:600}
+.ligne-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}.ligne-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--gris)}
+.journal{list-style:none;margin:0;padding:0}
+.journal li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--trait)}
+.journal .d{color:var(--gris);font-size:12px;font-variant-numeric:tabular-nums}.journal b{font-weight:600}.journal small{color:var(--gris);display:block;margin-top:2px}
+.compte{display:grid;grid-template-columns:150px 1fr 26px;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+.compte .b{height:10px;border-radius:4px;background:var(--bleu2)}.compte .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.cache{opacity:.55}.cache input{width:70px}
+.ok-flash{background:var(--vertf);color:var(--vert);border-radius:6px;padding:6px 10px;font-weight:600;font-size:12px}
+.mod{max-width:560px;margin:26px auto;background:var(--carte);border-radius:10px;border:1px solid var(--trait);box-shadow:0 8px 30px rgba(0,0,0,.18);padding:18px}
+.mod h3{margin:0 0 4px;color:var(--bleu)}.voile{background:rgba(20,20,20,.35);padding:10px 16px 20px}
+td.n,th.n{text-align:right!important}td.z{color:#bbb}
+.t-leg{background:#fff3cd;color:#7a5600}
+.srch{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #c9c8c0;border-radius:6px;padding:5px 6px;background:var(--champ)}
+.srch input{border:0;padding:3px;flex:1;min-width:120px}
+.chip{background:var(--bleuf);color:var(--bleu);border-radius:12px;padding:3px 9px;font-weight:600;font-size:12px}
+.sugg{border:1px solid var(--trait);border-radius:6px;margin-top:4px;background:var(--carte)}.sugg div{padding:6px 10px;border-bottom:1px solid var(--trait);font-size:12px}.sugg div:last-child{border:0}.sugg .hl{background:var(--bleuf)}
+.grp{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:start;margin:8px 0}.grp>span{font-size:12px;font-weight:600;color:var(--gris);padding-top:6px}
+.pil-s .pilule{padding:3px 9px;font-size:12px}
+.avert{background:#fff8e1;border:1px solid #f2d48a;color:#5b4300;border-radius:6px;padding:7px 10px;font-size:12px}
+.fil{position:relative;margin-left:8px;padding-left:20px;border-left:2px solid var(--trait)}
+.ev{position:relative;padding:6px 0 10px}.ev:before{content:"";position:absolute;left:-26px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--carte);border:2px solid var(--bleu2)}
+.ev.trace:before{border-color:#9a9890;width:8px;height:8px;left:-25px}.ev.act:before{background:var(--bleu2)}.ev.ent:before{background:var(--vert);border-color:var(--vert)}
+.ev .h{font-size:12px;color:var(--gris)}.ev b{font-weight:600}.ev .c{font-size:12px;color:var(--texte);margin-top:2px}
+.ev.trace b{font-weight:500}
+.periode{margin:10px 0 8px -30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--bleu)}
+.periode .rond{width:22px;height:22px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px}
+.periode.anc{color:var(--gris)}.periode.anc .rond{background:#9a9890}
+.jalon{margin:8px 0 8px -32px;background:var(--vertf);color:var(--vert);border-radius:6px;padding:6px 10px;font-weight:700;font-size:12px;display:inline-block}
+.passnote{background:var(--fond);border-left:3px solid var(--bleu2);padding:8px 10px;border-radius:0 6px 6px 0;font-size:12px;margin:6px 0 4px}
+.etape{border-left:4px solid var(--vert)}.alerte-c{border-left:4px solid var(--orange)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini div{background:var(--fond);border-radius:6px;padding:7px 9px}.mini b{font-size:18px;display:block}.mini span{font-size:11px;color:var(--gris)}
+.ref{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px;padding:6px 0;border-bottom:1px solid var(--trait)}.ref:last-child{border:0}.ref span{color:var(--gris)}
+.btn-trace{background:#f2b705;color:#3a2b00;border:0;border-radius:6px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+.sous{font-size:11px;color:var(--gris);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:2px 0 3px;width:100%}
+.det{border:1px solid var(--trait);border-radius:8px;padding:10px 12px;margin-top:12px;background:var(--fond)}
+.det summary{font-weight:700;color:var(--bleu);cursor:pointer}
+.t-ofc{background:var(--rougef);color:var(--rouge)}
+table.map td:first-child{white-space:nowrap;font-weight:600}table.map td.fl{color:var(--gris);text-align:center}
+.fam{border:1px solid var(--trait);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.fam.sens{border-color:#e7b4a9;background:#fff7f5}
+.fam h5{margin:0 0 6px;font-size:12px;color:var(--bleu);display:flex;gap:6px;align-items:center}.fam.sens h5{color:var(--rouge)}
+.mot{display:flex;flex-wrap:wrap;gap:5px}
+.mot label{display:flex;align-items:center;gap:5px;border:1px solid var(--trait);border-radius:14px;padding:3px 9px;font-size:12px;background:var(--carte);color:var(--texte)}
+.mot label.on{border-color:var(--bleu);background:var(--bleuf);font-weight:600}
+.mot label .et{color:#c9a100;font-size:13px}
+.cad{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;background:var(--rougef);color:var(--rouge);border-radius:8px;padding:1px 6px}
+.mchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.mchip{font-size:11px;font-weight:600;border-radius:10px;padding:2px 8px;background:var(--bleuf);color:var(--bleu)}
+.mchip.pr{background:var(--bleu);color:#fff}.mchip.s{background:var(--rougef);color:var(--rouge)}.mchip.m{background:#eee;color:#777}
+.cote{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.cote{grid-template-columns:1fr}}
+.vue-de{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--gris);margin-bottom:6px;letter-spacing:.04em}
+.mhist{font-size:12px;padding:6px 0;border-bottom:1px solid var(--trait);display:flex;justify-content:space-between;gap:8px}.mhist:last-child{border:0}.mhist span{color:var(--gris)}
+.compte.s .b{background:#c0574a}
+.dist{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700;color:#fff}.dist div{display:flex;align-items:center;justify-content:center}
+
+body{padding:0}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+.test{background:#fff8e1;color:#5b4300;border-bottom:1px solid #f2d48a;padding:7px 16px;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.test select,.test button{font-size:12px;padding:3px 8px}
+#flash{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--vert);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;z-index:40}
+.modal .pilules{margin:0}.srch input{min-width:0}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tete .act{margin-left:0}
+.ev.scol:before{background:#c0873a;border-color:#c0873a;border-radius:2px}
+.frise{display:flex;height:30px;border-radius:6px;overflow:hidden;font-size:11px;color:#fff;font-weight:600}.frise div{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 4px;border-right:1px solid rgba(255,255,255,.5)}
+.grille{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}@media (max-width:900px){.grille{grid-template-columns:minmax(0,1fr)}}
+.tete .act{flex-wrap:wrap;min-width:0}.tete>div{min-width:0}
+.ctrl h3{margin:0 0 6px}
+.cartes-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0}
+.fcarte{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;font:inherit;color:inherit;background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:16px;cursor:pointer}
+.fcarte:hover{border-color:var(--bleu)}.fcarte b{font-size:16px}.fcarte span{color:var(--gris);font-size:13px}.fcarte em{font-style:normal;margin-top:auto}
+.fcarte.vide-c{border-style:dashed;cursor:default;background:transparent}
+.fn{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--bleu);color:#fff;align-items:center;justify-content:center;font-weight:700;flex:none}
+.fcarte .fn{color:#fff;font-size:14px}.fcarte.vide-c .fn{background:var(--trait);color:var(--gris)}
+.fhead{display:flex;gap:12px;align-items:center}
+details.rub{border-top:1px solid var(--trait);padding:10px 0}details.rub summary{cursor:pointer;font-weight:600;color:var(--bleu);margin-bottom:8px}
+.cases{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--texte);font-size:13px}
+.form textarea{min-height:60px}
+
+.lien.ag{font-weight:600;color:var(--violet);text-decoration:none}.lien.ag:hover{text-decoration:underline}
+.ev.hors:before{background:var(--violet);border-color:var(--violet)}.ev.msg:before{background:#fff;border-color:var(--orange)}
+.msgag{padding:8px 0;border-bottom:1px solid var(--trait);font-size:13px}.msgag.nl{border-left:3px solid var(--orange);padding-left:8px}
+.moisag{display:grid;grid-template-columns:48px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.moisag .pile{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--fond)}.moisag .pile i{display:block}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.compte.clic{cursor:pointer;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;font-size:13px}.compte.clic .note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.dispo:before{background:#6b46c1;border-color:#6b46c1}
+</style>
+<header><b>REPÈRES · Nouvelle-Aquitaine</b><div class="espaces"><button class="on">MLDS</button><button class="ferme" disabled>FSE</button><button class="ferme" disabled>Tous</button></div><button class="btn-trace" id="btnTrace">+ Trace</button><span class="moi">Version de test · données fictives · connecté·e comme cmlds.17</span></header>
+<nav id="nav"></nav>
+<div class="test"><b>Version de test</b><span>Rien n'est enregistré dans Grist : les saisies restent dans cette page.</span><label>Voir comme <select id="role"><option value="ref">Référent (cmlds.17)</option><option value="pil">Pilote (DRAIO, CSAIO)</option></select></label><button class="btn sec petit" id="reset" type="button">Réinitialiser</button></div>
+<main id="vue"></main>
+<div id="flash" hidden></div>
+<script>
+{
+/* ---------- référentiels ---------- */
+const QUOI = [
+  ["Prévention, suivi", "trace", ["Échange", "Prise de rendez-vous", "Rendez-vous", "Réunion", "Démarche", "Relance"]],
+  ["Entretiens", "ent", ["Entretien de situation", "Entretien de suivi"]],
+  ["Actions d'accompagnement", "act", ["Stage / immersion", "Mini-stage LP ou CFA", "Tutorat", "Remise à niveau", "Aménagement d'emploi du temps", "Orientation vers un partenaire", "Bilan"]],
+  ["Obligation de formation", "of", ["Prise de contact OF", "Changement de réseau référent", "Exemption OF"]]];
+const CAT = {}; QUOI.forEach(([, c, xs]) => xs.forEach(x => CAT[x] = c));
+const CATLIB = { trace: "Traces de prévention", ent: "Entretiens", act: "Actions d'accompagnement", of: "Obligation de formation" };
+const QUI = ["Jeune", "Mère", "Père", "Tuteur", "Établissement", "CIO", "Psy-EN", "Autre agent MLDS", "Éducateur (ASE, PJJ, prévention)", "Soin", "Mission locale", "Partenaire PSAD", "Entreprise", "Autre"];
+const COMM = ["Téléphone", "Courriel", "SMS", "Courrier", "Présentiel", "Visioconférence", "Information partenaire"];
+const LIEUX = ["Établissement", "CIO", "Mission locale", "Domicile", "Distanciel", "Autre"];
+const PRESENTS = ["Élève lui-même", "Représentant légal", "CPE", "Professeur principal", "Psy-EN", "Assistant social", "Partenaire"];
+const FAM = [["Scolarité", 0, ["Absentéisme", "Démotivation, désintérêt", "Difficultés scolaires", "Difficultés d'adaptation", "Comportement", "Exclusion, conseil de discipline"]],
+  ["Orientation et parcours", 0, ["Orientation subie, projet à construire", "Rupture de contrat (CFA, apprentissage)", "Changement d'établissement, déménagement"]],
+  ["Bien-être", 0, ["Estime de soi", "Harcèlement"]], ["Langue", 0, ["Allophone, maîtrise du français"]],
+  ["Santé et handicap", 1, ["Santé (autre)", "Situation de handicap (MDPH)", "Addiction"]],
+  ["Situation familiale et sociale", 1, ["Difficultés familiales", "Prise en charge ASE", "Suivi PJJ", "Difficultés sociales et financières"]]];
+const FORM_ELEVE = [["Entretien · Identification du jeune", [["BEF", "BEF", "text", []], ["INE", "INE", "text", []], ["Nom", "Nom", "text", []], ["Prenom", "Prénom", "text", []], ["Sexe", "Sexe", "choice", ["FILLE", "GARCON"]], ["Date_naissance", "Date de naissance", "date", []], ["Diplome_Obtenu", "Diplôme obtenu", "choice", ["DNB", "DNB Pro", "CFG", "Néant", "CAP", "Bac pro", "Bac techno", "Bac G"]], ["Allophone", "Allophone", "choice", ["OUI", "NON"]], ["Jeune_OF", "Jeune relevant de l'OF", "choice", ["Oui", "Non"]], ["Date_reperage_OF", "Date de repérage OF", "date", []], ["Statut_jeune", "Statut (REMÉDIATION)", "choice", ["DS", "DS/OF", "OF"]], ["Partenaire_reperage", "Partenaire de repérage", "choice", ["EN", "APP", "AGRI", "ML"]], ["Reseau_referent", "Réseau référent", "choice", ["CIO", "ML"]], ["EPLE_rattachement", "EPLE de rattachement (PSAD, non scolarisé, IEF)", "text", []]]], ["Entretien · Contact", [["Adresse", "Adresse", "long", []], ["Code_postal", "Code postal", "text", []], ["Commune", "Commune", "text", []], ["Tel_eleve", "Téléphone de l'élève", "text", []], ["Tel_responsable_1", "Téléphone responsable légal 1", "text", []], ["Tel_responsable_2", "Téléphone responsable légal 2", "text", []]]], ["Entretien · Informations générales", [["Annee_scolaire", "Année scolaire", "choice", ["2025-2026", "2026-2027", "2027-2028", "2028-2029", "2029-2030", "2030-2031", "2031-2032", "2032-2033"]], ["Type_entretien", "Type d'entretien", "choice", ["Entretien de prévention", "Entretien de situation"]], ["Date_entretien", "Date de l'entretien", "date", []], ["Entretien_realise_par", "Entretien réalisé par", "text", []], ["Entretien_mene_par", "Entretien mené par", "multi", ["Chef d'établissement", "Chef d'établissement adjoint", "CPE", "RDS", "CMLDS", "Psy-EN", "Professeur principal", "Assistant social"]]]], ["Entretien · Scolarité actuelle", [["Type_etablissement", "Type d'établissement", "choice", ["CLG", "EREA", "LP", "LPO", "LGT", "MFR", "Ecole de production", "Etablissement médico-social", "Non scolarisé", "Hors BEF", "MLDS", "CFA Apprentissage", "IEF", "PSAD"]], ["EPLE", "Établissement", "text", []], ["Niveau", "Niveau", "choice", ["Sixième", "Cinquième", "Quatrième", "Troisième", "SEGPA (4ème/3ème)", "Troisième Prépa métiers", "2nde PRO", "1ère PRO", "Term PRO", "1CAP2", "2CAP2", "CAP 1 an", "Seconde GT", "Première générale", "Terminale générale", "Première technologique", "Terminale technologique", "Apprentissage niveau III (CAP)", "Apprentissage niveau IV (BAC)", "Non scolarisé"]], ["Filiere", "Filière", "text", []]]], ["Entretien · Scolarité N-1", [["Type_EPLE_n_1", "Type d'établissement N-1", "choice", ["CLG", "EREA", "LP", "LPO", "LGT", "MFR", "Ecole de production", "Etablissement médico-social", "Non scolarisé", "Hors BEF", "MLDS", "CFA Apprentissage", "IEF", "PSAD"]], ["EPLE_n_1", "Établissement N-1", "text", []], ["Classe_n_1", "Classe N-1", "choice", ["Sixième", "Cinquième", "Quatrième", "Troisième", "SEGPA (4ème/3ème)", "Troisième Prépa métiers", "2nde PRO", "1ère PRO", "Term PRO", "1CAP2", "2CAP2", "CAP 1 an", "Seconde GT", "Première générale", "Terminale générale", "Première technologique", "Terminale technologique", "Apprentissage niveau III (CAP)", "Apprentissage niveau IV (BAC)", "Non scolarisé"]], ["Filiere_n_1", "Filière N-1", "text", []]]], ["Entretien · Analyse de la situation du jeune / de l'élève", [["Resultats_scolaires", "Résultats scolaires", "long", []], ["Assiduite_absences_retard_", "Assiduité (absences/retard)", "long", []], ["Analyse_reflexive_eleve", "Analyse réflexive de l'élève", "long", []], ["Analyse_du_CE_ou_de_son_representant", "Analyse du CE ou de son représentant", "long", []], ["Synthese_besoin", "Synthèse du besoin", "long", []], ["Elements_complementaires", "Eléments complémentaires", "long", []], ["Consentement", "Consentement", "multi", ["Élève", "Représentant légal 1", "Représentant légal 2", "Chef d'établissement"]]]], ["Accompagnement · Accompagnement", [["Accompagnement_Academique", "Accompagnement académique", "choice", ["PAFI", "PPRE", "Tutorat", "Clauses sociales de formation", "Action ponctuelle FoQualE (AAP)", "AvenirPro+", "PAFI-TDO", "DIL", "Élèves pris en charge dans les dispositifs relais", "Objectif réussite", "Pôle d'accueil et d'accompagnement", "MOREA", "MOREX", "Prévention-suivi individuel"]], ["Accompagnement_Reprepa_Exam", "Accompagnement repréparation à l'examen", "choice", ["MOREA", "MOREX"]], ["Date_entree_dispositif", "Date d'entrée dans le dispositif", "date", []], ["Diversification_Parcours", "Diversification du parcours", "choice", ["Clauses sociales de formation", "Service civique combiné", "Passerelles vers l'apprentissage"]], ["Referent_identifie", "Référent identifié", "text", []], ["Traite_en", "Traité en", "choice", ["Réseau FoQualE", "PSAD"]], ["Suivi_MLDS", "Suivi MLDS ? (à renseigner si jeune OF)", "choice", ["Oui", "Non"]]]], ["Accompagnement · Suivi de l'élève", [["Suivi_eleve", "Suivi de l'élève", "long", []]]], ["Sortie · Sortie du dispositif", [["Date_sortie_dispositif", "Date de sortie du dispositif", "date", []], ["Dispositif_suivant_le_SAS", "Dispositif suivant le SAS", "choice", ["Remobilisation et remise à niveau", "Repréparation à l'examen"]], ["Solution_DGESCO_Autres_onglets", "Solution à la sortie (DGESCO)", "choice", ["Reprise de formation sous statut scolaire", "Reprise de formation sous statut d'apprenti", "Reprise de formation sous statut stagiaire de la formation professionnelle", "Reprise de formation dans une structure de retour à l'école", "Service civique à temps plein", "Emploi", "Pris en charge dans un dispositif hors EN (partenaire PSAD)", "Poursuite de parcours dans un dispositif MLDS (remobilisation, repréparation à l'examen)", "En recherche ou en attente de solution", "Abandon en cours d'action, injoignables"]], ["Reussite_examen", "Réussite à l'examen", "choice", ["Oui", "Non", "Sans objet"]], ["Devenir_Reprep_Exam", "Devenir (repréparation examen)", "choice", ["Reprise ou poursuite d'études sous statut scolaire", "Reprise ou poursuite d'études sous statut d'apprenti", "Reprise ou poursuite de parcours sous statut stagiaire de la formation professionnelle", "Service civique à temps plein", "Emploi", "Pris en charge dans un dispositif hors EN (partenaire PSAD)", "En recherche ou en attente de solution", "Abandon en cours d'action, injoignables"]]]], ["Sortie · Orientation à la sortie", [["Type_EPLE_sortie", "Type d'établissement à la sortie", "choice", ["CLG", "EREA", "LP", "LPO", "LGT", "MFR", "Ecole de production", "Etablissement médico-social", "Non scolarisé", "Hors BEF", "MLDS", "CFA Apprentissage"]], ["EPLE_sortie", "Établissement à la sortie", "text", []], ["Niveau_sortie", "Niveau à la sortie", "choice", ["Sixième", "Cinquième", "Quatrième", "Troisième", "SEGPA (4ème/3ème)", "Troisième Prépa métiers", "2nde PRO", "1ère PRO", "Term PRO", "1CAP2", "2CAP2", "CAP 1 an", "Seconde GT", "Première générale", "Terminale générale", "Première technologique", "Terminale technologique", "Apprentissage niveau III (CAP)", "Apprentissage niveau IV (BAC)", "Non scolarisé"]], ["Filiere_sortie", "Filière à la sortie", "text", []]]], ["Sortie · PAFI-TDO", [["PAFI_TDO_Devenir", "PAFI-TDO : devenir", "choice", ["Reste dans sa filière d'origine", "Intègre une autre structure"]], ["PAFI_TDO_Structure", "PAFI-TDO : structure", "choice", ["Mission locale", "CFA", "MFR", "Autre"]]]]];
+const SENS = new Set(FAM.filter(f => f[1]).flatMap(f => f[2]));
+const MOTIFS = FAM.flatMap(f => f[2]);
+const ME = "cmlds.17", AGENTS = ["cmlds.17", "cmlds.33", "agent.lr", "cmlds.24"], SEUIL = 28;
+
+/* ---------- outils ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const auj = () => iso(new Date());
+const jours = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+const fmt = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4) : "";
+const court = s => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
+const ecart = s => Math.round((new Date(auj()) - new Date(s)) / 864e5);
+let graine = 7; const rnd = () => (graine = graine * 16807 % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd() * a.length)];
+let N = 1; const nid = () => N++;
+
+/* ---------- données fictives ---------- */
+function seed() {
+  graine = 7; N = 1;
+  const J = [], E = [], P = [];
+  const J0 = id => J.find(x => x.id === id);
+  const add = (j, evs) => { j.id = nid(); J.push(j); evs.forEach(e => E.push({ id: nid(), jeunes: [j.id], qui: [], comm: "", txt: "", agent: ME, det: null, ...e })); return j; };
+  const c = add({ nom: "DURAND", prenom: "Camille", naiss: "2011-03-14", bef: "Saintes", etab: "Collège fictif de Saintes", classe: "3e",
+    referents: [{ agent: "cmlds.33", du: jours(84) }, { agent: ME, du: jours(34) }], pafi: { debut: jours(18), type: "Pôle", structure: "Pôle de Saintes" },
+    motifs: [{ m: "Absentéisme", date: jours(18), agent: ME }, { m: "Démotivation, désintérêt", date: jours(18), agent: ME }, { m: "Difficultés familiales", date: jours(18), agent: ME }],
+    principal: "Absentéisme", etape: { txt: "Bilan intermédiaire PAFI", date: jours(-8) } }, [
+    { date: jours(84), quoi: "Échange", qui: ["Établissement"], comm: "Téléphone", txt: "Signalement du professeur principal", agent: "cmlds.33" },
+    { date: jours(80), quoi: "Prise de contact OF", qui: ["Jeune"], comm: "Courrier", agent: "cmlds.33" },
+    { date: jours(56), quoi: "Relance", qui: ["Mère"], comm: "Courriel", agent: "cmlds.33" },
+    { date: jours(48), quoi: "Entretien de situation", qui: ["Jeune", "Mère", "Établissement"], comm: "Présentiel", agent: "cmlds.33",
+      det: { lieu: "Établissement", presents: ["Élève lui-même", "Représentant légal", "CPE"], situation: "Absences perlées depuis la rentrée.", projet: "Intéressé par la mécanique.", rgpd: "Oui" } },
+    { date: jours(32), quoi: "Échange", qui: ["Autre agent MLDS"], comm: "Téléphone", txt: "Reprise du suivi, appel à l'agent précédent" },
+    { date: jours(26), quoi: "Échange", qui: ["Éducateur (ASE, PJJ, prévention)"], comm: "Téléphone" },
+    { date: jours(20), quoi: "Réunion", qui: ["Établissement", "Psy-EN"], comm: "Présentiel", txt: "GPDS du collège" },
+    { date: jours(13), quoi: "Stage / immersion", qui: ["Entreprise"], comm: "Présentiel", txt: "2 jours en garage partenaire" },
+    { date: jours(9), quoi: "Échange", qui: ["Soin"], comm: "Téléphone" },
+    { date: jours(6), quoi: "Tutorat", qui: ["Établissement"], comm: "Présentiel", agent: "agent.lr" },
+    { date: jours(3), quoi: "Échange", qui: ["Mère"], comm: "Téléphone", txt: "Mère rassurée, stage confirmé" }]);
+  P.push({ jeune: c.id, date: jours(34), de: "cmlds.33", a: ME, ou: "Absentéisme perlé, famille joignable le soir.", encours: "Rendez-vous Psy-EN à caler. Piste : stage en mécanique.", contacts: "CPE du collège, éducatrice ASE" });
+  add({ nom: "MARTIN", prenom: "Noa", naiss: "2010-06-02", bef: "Saintes", etab: "LP fictif de Royan", classe: "2nde PRO", referents: [{ agent: ME, du: jours(47) }], pafi: null,
+    motifs: [{ m: "Orientation subie, projet à construire", date: jours(47), agent: ME }], principal: "Orientation subie, projet à construire", etape: null, legere: true },
+    [{ date: jours(47), quoi: "Entretien de suivi", qui: ["Jeune"], comm: "Présentiel" }]);
+  add({ nom: "MARCHAND", prenom: "Inès", naiss: "2011-11-20", bef: "Saintes", etab: "Collège fictif de Saintes", classe: "4e", referents: [{ agent: ME, du: jours(60) }], pafi: null,
+    motifs: [{ m: "Harcèlement", date: jours(40), agent: ME }, { m: "Estime de soi", date: jours(40), agent: ME }], principal: "Harcèlement", etape: { txt: "Relance famille", date: jours(18) } },
+    [{ date: jours(60), quoi: "Échange", qui: ["Établissement"], comm: "Téléphone" }, { date: jours(40), quoi: "Rendez-vous", qui: ["Jeune", "Mère"], comm: "Présentiel" }, { date: jours(35), quoi: "Prise de rendez-vous", qui: ["Psy-EN"], comm: "Courriel" }]);
+  const NOMS = ["BERNARD", "PETIT", "ROUX", "MOREAU", "LAURENT", "SIMON", "MICHEL", "LEFEBVRE", "GARCIA", "DAVID", "BERTRAND", "ROBERT", "RICHARD", "DUBOIS", "THOMAS", "FAURE", "ANDRÉ", "MERCIER", "BLANC", "GUERIN", "BOYER", "GARNIER", "CHEVALIER", "FRANÇOIS", "LEGRAND", "GAUTHIER", "PERRIN", "ROBIN", "CLÉMENT", "MOREL", "NICOLAS", "HENRY", "ROUSSEL", "MATHIEU", "MARIE", "LUCAS", "FONTAINE",
+    "BRUN", "VINCENT", "COLIN", "LEMOINE", "GIRARD", "BONNET", "DUPONT", "LAMBERT", "ROUSSEAU", "VIDAL", "MARCHAL", "AUBERT", "BARBIER", "RENAUD", "PICARD", "MEUNIER", "CARON", "HUBERT", "LACROIX", "ARNAUD"];
+  const PRE = ["Lou", "Sacha", "Alex", "Eden", "Maël", "Lina", "Nolan", "Jade", "Yanis", "Lya", "Ilan", "Rose", "Enzo", "Mia", "Tom", "Léa", "Kylian", "Inaya", "Matéo", "Louna", "Rayan", "Chloé", "Timéo", "Ambre", "Nathan", "Lilou"];
+  const BEFS = [["Saintes", "Collège fictif de Saintes", ["4e", "3e"]], ["Saintes", "LP fictif de Royan", ["2nde PRO", "1CAP2", "1ère PRO"]], ["Saintes", "Collège fictif de Rochefort", ["4e", "3e"]],
+    ["Bordeaux Sud", "Lycée fictif de Talence", ["2nde GT", "2nde PRO"]], ["Limoges", "Collège fictif de Limoges", ["4e", "3e"]], ["Pau", "LP fictif de Pau", ["2nde PRO", "1CAP2"]]];
+  const POIDS = ["Absentéisme", "Absentéisme", "Absentéisme", "Démotivation, désintérêt", "Démotivation, désintérêt", "Difficultés scolaires", "Difficultés scolaires", "Difficultés familiales", "Difficultés familiales", "Orientation subie, projet à construire", "Orientation subie, projet à construire", "Estime de soi", "Comportement", "Harcèlement", "Allophone, maîtrise du français", "Rupture de contrat (CFA, apprentissage)"];
+  const AUTRES = ["cmlds.33", "agent.lr", "cmlds.24"];
+  const SIT = ["Absences perlées depuis la rentrée, surtout le lundi.", "Décrochage progressif sur les matières générales, résultats en baisse.", "Ne vient plus depuis trois semaines, joignable par téléphone.", "Présent mais passif en classe, dit ne plus voir l'intérêt.", "Conflits répétés avec un groupe d'élèves, demande à changer de classe.", "Arrivé en cours d'année, difficultés avec le français écrit."];
+  const PROJ = ["Intéressé par la mécanique automobile.", "Souhaite travailler avec les animaux.", "Attiré par la cuisine, a déjà fait un stage en restauration.", "Pas encore de projet, ouvert à la découverte.", "Veut entrer en apprentissage en électricité.", "Envisage un CAP petite enfance."];
+  const TXT = {
+    "Échange": { "Mère": ["Mère inquiète, d'accord pour un rendez-vous.", "Point avec la mère : situation stable à la maison.", "Mère rassurée par le stage."], "Père": ["Père joint en soirée, favorable à un aménagement."], "Établissement": ["Point avec le CPE sur l'assiduité.", "Le PP signale une amélioration.", "L'établissement signale de nouvelles absences."], "Psy-EN": ["Échange avec la Psy-EN sur les pistes d'orientation."], "Éducateur (ASE, PJJ, prévention)": ["Point avec l'éducatrice référente.", "Coordination avec l'éducateur sur les rendez-vous."], "Soin": [""], "Autre agent MLDS": ["Échange avec l'agent du BEF voisin.", "Reprise du suivi, appel à l'agent précédent."], "Mission locale": ["Contact avec la conseillère ML pour la suite."], "Jeune": ["Le jeune rappelle de lui-même.", "Message du jeune : il viendra au rendez-vous."] },
+    "Prise de rendez-vous": ["RDV fixé jeudi 17 h.", "RDV calé avec la famille au CIO.", "RDV pris pour la semaine prochaine.", ""],
+    "Rendez-vous": ["Rendez-vous tenu, jeune présent.", "Jeune venu seul, échange constructif.", ""],
+    "Démarche": ["Dossier d'inscription en CFA préparé.", "Demande de convention de stage envoyée.", "Candidature déposée."],
+    "Relance": ["Relance sans réponse.", "Relance par SMS, réponse le lendemain.", ""],
+    "Stage / immersion": ["2 jours en garage partenaire.", "Une semaine en boulangerie, bon retour du tuteur.", "Stage en jardinerie, jeune motivé."],
+    "Mini-stage LP ou CFA": ["Mini-stage d'une journée au LP.", "Journée découverte au CFA du BTP."],
+    "Tutorat": ["Point hebdomadaire avec le tuteur.", "Assiduité en hausse.", ""],
+    "Remise à niveau": ["Séance de français.", "Séance de mathématiques, bonne implication."],
+    "Aménagement d'emploi du temps": ["Allègement le mardi après-midi.", "Retour progressif : matinées seulement."],
+    "Orientation vers un partenaire": ["Orienté vers la Mission locale.", "Orienté vers la Maison des adolescents."],
+    "Bilan": ["Bilan intermédiaire : objectifs atteints en partie.", "Bilan positif, retour en classe envisagé."]
+  };
+  const QUIDE = { "Échange": ["Mère", "Mère", "Père", "Établissement", "Établissement", "Psy-EN", "Éducateur (ASE, PJJ, prévention)", "Soin", "Autre agent MLDS", "Mission locale", "Jeune"], "Prise de rendez-vous": ["Mère", "Père", "Jeune", "Psy-EN"],
+    "Rendez-vous": ["Jeune", "Mère", "Psy-EN"], "Démarche": ["Entreprise", "Mission locale", "Établissement"], "Relance": ["Mère", "Jeune", "Père"], "Stage / immersion": ["Entreprise"], "Mini-stage LP ou CFA": ["Établissement"],
+    "Tutorat": ["Établissement"], "Remise à niveau": ["Jeune"], "Aménagement d'emploi du temps": ["Établissement"], "Orientation vers un partenaire": ["Mission locale", "Éducateur (ASE, PJJ, prévention)"], "Bilan": ["Jeune", "Établissement"] };
+  const COMDE = q => ({ "Prise de rendez-vous": pick(["Téléphone", "SMS"]), "Relance": pick(["SMS", "Courriel", "Téléphone"]), "Démarche": "Courriel" })[q] || (CAT[q] === "act" || q === "Rendez-vous" ? "Présentiel" : pick(["Téléphone", "Téléphone", "Courriel", "SMS"]));
+  const mk = (date, quoi, agent, extra) => { const qui = QUIDE[quoi] ? [pick(QUIDE[quoi])] : ["Jeune"]; const t = TXT[quoi];
+    const txt = !t ? "" : Array.isArray(t) ? pick(t) : pick(t[qui[0]] || [""]); return { date, quoi, qui, comm: COMDE(quoi), txt, agent, ...extra }; };
+  const ETAPES = ["Point d'étape avec la famille", "Bilan intermédiaire PAFI", "Relancer la famille", "Visite de stage", "Commission de positionnement", "Rendez-vous Psy-EN", "Bilan de fin de PAFI"];
+  const parEtab = {};
+  NOMS.forEach((nom, i) => {
+    const [bef, etab, classes] = pick(BEFS), dormant = rnd() < .14, debut = 30 + Math.floor(rnd() * 100) + (dormant ? 60 : 0), legere = !dormant && rnd() < .1;
+    const change = !legere && debut > 50 && rnd() < .3;
+    const ag1 = rnd() < .65 ? ME : pick(AUTRES), ag2 = ag1 === ME ? pick(AUTRES) : ME, duChange = Math.floor(debut * .5);
+    const refs = change ? [{ agent: ag1, du: jours(debut) }, { agent: ag2, du: jours(duChange) }] : [{ agent: ag1, du: jours(debut) }];
+    const agentLe = n => change ? (n >= duChange ? ag1 : ag2) : ag1;
+    const fin = dormant ? 30 + Math.floor(rnd() * 25) : Math.floor(rnd() * 8);
+    const evs = []; let n = debut;
+    const pas = () => { n = Math.max(fin, n - 2 - Math.floor(rnd() * 9)); return n; };
+    if (legere) { evs.push(mk(jours(n), "Échange", agentLe(n))); pas(); evs.push(mk(jours(Math.max(n, fin)), pick(["Prise de rendez-vous", "Rendez-vous", "Relance"]), agentLe(n))); }
+    else {
+      evs.push({ date: jours(n), quoi: "Échange", qui: ["Établissement"], comm: "Téléphone", txt: pick(["Signalement du professeur principal.", "Signalement du CPE après une série d'absences.", "Alerte du GPDS."]), agent: agentLe(n) });
+      if (classes[0].startsWith("2") && rnd() < .4) { pas(); evs.push({ date: jours(n), quoi: "Prise de contact OF", qui: ["Jeune"], comm: "Courrier", txt: "", agent: agentLe(n) }); }
+      pas(); evs.push(mk(jours(n), "Prise de rendez-vous", agentLe(n)));
+      pas(); evs.push({ date: jours(n), quoi: "Entretien de situation", qui: ["Jeune", pick(["Mère", "Père", "Tuteur"]), "Établissement"], comm: "Présentiel", txt: "", agent: agentLe(n),
+        det: { lieu: pick(["Établissement", "CIO", "Établissement"]), presents: ["Élève lui-même", "Représentant légal", pick(["CPE", "Professeur principal", "Psy-EN"])], situation: pick(SIT), projet: pick(PROJ), rgpd: "Oui" } });
+      while (n > fin + 3) { pas(); if (n < fin) break; const r = rnd();
+        const q = r < .5 ? pick(["Échange", "Échange", "Échange", "Prise de rendez-vous", "Rendez-vous", "Relance", "Démarche"]) : r < .82 ? pick(["Stage / immersion", "Tutorat", "Tutorat", "Remise à niveau", "Mini-stage LP ou CFA", "Aménagement d'emploi du temps", "Orientation vers un partenaire", "Bilan"]) : "Entretien de suivi";
+        evs.push(q === "Entretien de suivi" ? { date: jours(n), quoi: q, qui: ["Jeune", pick(["Mère", "Établissement"])], comm: "Présentiel", txt: "", agent: agentLe(n), det: { lieu: "Établissement", presents: ["Élève lui-même", pick(["CPE", "Représentant légal"])], situation: pick(["Assiduité en hausse.", "Toujours des absences le lundi.", "Plus motivé depuis le stage."]), projet: pick(PROJ), rgpd: "Oui" } } : mk(jours(n), q, agentLe(n))); }
+    }
+    const nm = 1 + Math.floor(rnd() * 3.4), ms = [];
+    while (ms.length < nm) { const m = rnd() < .8 ? pick(POIDS) : pick(MOTIFS); if (!ms.includes(m)) ms.push(m); }
+    const pafi = !legere && rnd() < .5 ? { debut: jours(Math.floor(debut * (.35 + rnd() * .3))), type: pick(["Pôle", "Pôle", "Coordination"]), structure: "Pôle de " + bef } : null;
+    const j = add({ nom, prenom: pick(PRE), naiss: `201${Math.floor(rnd() * 3)}-0${1 + Math.floor(rnd() * 9)}-1${Math.floor(rnd() * 9)}`, bef, etab, classe: pick(classes), referents: refs, pafi, legere,
+      motifs: ms.map((m, k) => ({ m, date: jours(k === 2 ? Math.floor(debut / 3) : debut - 5), agent: k === 2 ? refs[refs.length - 1].agent : ag1 })), principal: ms[0],
+      etape: rnd() < .75 ? { txt: pafi ? pick(ETAPES) : pick(ETAPES.filter(x => !x.includes("PAFI"))), date: jours(dormant ? 10 + Math.floor(rnd() * 20) : Math.floor(rnd() * 20) - 18) } : null }, evs);
+    if (change) P.push({ jeune: j.id, date: jours(duChange), de: ag1, a: ag2, ou: pick(SIT), encours: pick(["Stage à finaliser.", "Rendez-vous Psy-EN à caler.", "Dossier CFA en attente de réponse.", "Relance de la famille à faire."]), contacts: pick(["CPE du collège.", "PP et éducatrice ASE.", "Conseillère ML, tuteur de stage."]) });
+    (parEtab[etab] = parEtab[etab] || []).push(j.id);
+  });
+  // corriger les référents en cas de changement : le premier agent suit au début, le second ensuite
+  P.forEach(p => { const j = J0(p.jeune); j.referents = [{ agent: p.de, du: j.referents[0].du }, { agent: p.a, du: p.date }]; });
+  // réunions GPDS sur plusieurs jeunes d'un même établissement
+  Object.entries(parEtab).forEach(([etab, ids]) => { for (let k = 0; k < 3; k++) { const g = ids.filter(() => rnd() < .35).slice(0, 5); if (g.length < 2) continue;
+    const d = 7 + k * 28 + Math.floor(rnd() * 10); E.push({ id: nid(), jeunes: g, date: jours(d), quoi: "Réunion", qui: ["Établissement", "Psy-EN"], comm: "Présentiel", txt: `GPDS de l'établissement : point sur ${g.length} situations.`, agent: ME, det: null }); } });
+  // scolarité N-2 / N-1 / N : classes précédentes, redoublements, changements d'établissement en cours d'année
+  const AVANT = { "4e": ["5e", "6e"], "3e": ["4e", "5e"], "2nde PRO": ["3e", "4e"], "1CAP2": ["3e", "4e"], "1ère PRO": ["2nde PRO", "3e"], "2nde GT": ["3e", "4e"] };
+  const typeDe = e => /^Collège/.test(e) ? "CLG" : /^LP/.test(e) ? "LP" : /^Lycée/.test(e) ? "LGT" : "Autre";
+  const FIL = { "2nde PRO": ["Maintenance des véhicules", "Métiers de la relation client", "Métiers de l'électricité"], "1CAP2": ["Cuisine", "Maçon", "Agent polyvalent de restauration"], "1ère PRO": ["Maintenance des véhicules", "Commerce"], "2nde GT": ["Générale"] };
+  const colDe = e => "Collège fictif de " + (e.match(/de (\S+)$/) || ["", "Saintes"])[1];
+  J.forEach(j => {
+    const [p1, p2] = AVANT[j.classe] || ["3e", "4e"], redouble = rnd() < .12, an = 2026;
+    const prevEtab = typeDe(j.etab) === "CLG" ? j.etab : (/^(4e|3e|5e|6e)$/.test(p1) ? colDe(j.etab) : j.etab);
+    const prev2Etab = /^(4e|3e|5e|6e)$/.test(redouble ? p1 : p2) ? (typeDe(j.etab) === "CLG" ? j.etab : colDe(j.etab)) : j.etab;
+    const fil = c => FIL[c] ? pick(FIL[c]) : "";
+    const ligne = (a, du, au, etab, classe, motif) => ({ id: nid(), annee: `${a}-${a + 1}`, du, au, type: typeDe(etab), etab, classe, filiere: fil(classe), motif });
+    j.scol = [ligne(an - 2, `${an - 2}-09-01`, `${an - 1}-07-04`, prev2Etab, redouble ? p1 : p2, ""),
+              ligne(an - 1, `${an - 1}-09-01`, `${an}-07-04`, prevEtab, redouble ? j.classe : p1, redouble ? "Redoublement" : "")];
+    if (rnd() < .2) {   // changement d'établissement pendant l'année en cours
+      const autre = pick(BEFS.filter(b => b[1] !== j.etab).map(b => b[1])), sortie = jours(40 + Math.floor(rnd() * 40));
+      j.scol.push(ligne(an, `${an}-09-01`, sortie, autre, j.classe, pick(["Démission", "Changement d'orientation", "Déménagement", "Exclusion définitive"])));
+      j.scol.push(ligne(an, jours(Math.max(0, ecart(sortie) - 7 - Math.floor(rnd() * 10))), "", j.etab, j.classe, ""));
+    } else j.scol.push(ligne(an, `${an}-09-01`, "", j.etab, j.classe, ""));
+  });
+  // dispositifs hors établissement (fictifs)
+  const STRU = { "Pôle de remobilisation": "Pôle de remobilisation de ", "Micro-lycée": "Micro-lycée de ", "École de la 2e chance (E2C)": "E2C de ", "EPIDE": "Centre EPIDE de ", "Mission locale : Contrat d'engagement jeune": "Mission locale de ",
+    "Service civique": "Association sportive de ", "Dispositif relais (classe ou atelier)": "Atelier relais de ", "Structure de soin (CMP, CMPP, hôpital de jour)": "CMP de ", "Accueil de jour ASE": "Accueil de jour de " };
+  J.forEach(j => { if (j.id === 1 || rnd() > .22) return; const ty = pick(Object.keys(STRU)), du = jours(10 + Math.floor(rnd() * 120)), fini = rnd() < .3, st = fini ? pick(["Terminé", "Terminé", "Abandon"]) : pick(["En cours", "En cours", "Orienté, en attente"]);
+    j.dispos = [{ id: nid(), type: ty, structure: STRU[ty] + j.bef, commune: j.bef, contact: "", tel: "", par: "Référent MLDS", du, rythme: pick(RYTHMES), inscrit: pick(["Oui", "Oui", "Non"]), motif: (j.motifs[0] || {}).m || "", obj: "",
+      statut: st, au: fini ? jours(Math.max(1, ecart(du) - 30 - Math.floor(rnd() * 40))) : "", devenir: fini ? (st === "Abandon" ? "Sans solution" : pick(["Retour en établissement", "Apprentissage", "Formation qualifiante"])) : "Sans objet (en cours)", comm: "", agent: refAct(j).agent, saisi: du }]; });
+  c.dispos = [{ id: nid(), type: "Structure de soin (CMP, CMPP, hôpital de jour)", structure: "CMP de Saintes", commune: "Saintes", contact: "", tel: "", par: "Établissement", du: jours(30), rythme: "Quelques demi-journées", inscrit: "Oui", motif: "Santé (autre)", obj: "Suivi en parallèle du PAFI", statut: "En cours", au: "", devenir: "Sans objet (en cours)", comm: "", agent: ME, saisi: jours(30) }];
+  // activité des agents sans jeune nommé, et transmissions entre agents
+  const A = [], M = [];
+  AGENTS.forEach(a => { for (let k = 0; k < 9; k++) { const ty = pick(ACT_AG), mine = J.filter(j => refAct(j).agent === a);
+    A.push({ id: nid(), agent: a, date: jours(2 + Math.floor(rnd() * 110)), type: ty, duree: pick(["1 à 2 h", "Demi-journée", "Moins d'1 h", "Journée"]), jeunes: ty === "GPDS, cellule de veille" && mine.length ? [pick(mine).id] : [],
+      txt: { "Information / sensibilisation": "Intervention en classe de 3e sur la persévérance scolaire", "Réunion partenariale": "Réunion avec la mission locale et le CIO", "GPDS, cellule de veille": "Cellule de veille de l'établissement", "Montage d'action": "Préparation d'un mini-stage collectif", "Formation dispensée": "Formation des référents décrochage", "Formation suivie": "Journée académique MLDS", "Gestion administrative": "Bilans et tableaux de bord" }[ty] }); } });
+  M.push({ id: nid(), jeune: c.id, de: "cmlds.33", a: ME, date: jours(3), txt: "La mère m'a rappelé : elle préfère être contactée après 17 h.", lu: false });
+  const autre = J.find(j => refAct(j).agent === "cmlds.24"); if (autre) M.push({ id: nid(), jeune: autre.id, de: ME, a: "cmlds.24", date: jours(6), txt: "Vu en GPDS au LP, le CPE souhaite un entretien rapide.", lu: false });
+  const mien = J.find(j => j.id !== c.id && refAct(j).agent === ME); if (mien) M.push({ id: nid(), jeune: mien.id, de: "agent.lr", a: ME, date: jours(1), txt: "Le jeune s'est présenté à la mission locale ce matin.", lu: false });
+  return { J, E, P, N, A, M };
+}
+
+/* ---------- état ---------- */
+let S, VUE = "jeunes", CUR = null, ROLE = "ref", FILTRE = "tout", PERIM = "mes", ONGLET = "fil";
+function init(d) { S = d && d.J ? d : seed(); S.A = S.A || []; S.M = S.M || []; if (S.N) N = Math.max(N, S.N); window.claude?.hot?.snapshot?.(() => ({ ...S, N })); rendre(); }
+const J = id => S.J.find(j => j.id === id);
+const evsDe = id => S.E.filter(e => e.jeunes.includes(id)).sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+const refAct = j => j.referents[j.referents.length - 1];
+const nomJ = j => ROLE === "pil" ? `Jeune n° 2026-${String(j.id).padStart(4, "0")}` : `${esc(j.prenom)} ${esc(j.nom)}`;
+const initiales = j => ROLE === "pil" ? "··" : (j.prenom[0] + j.nom[0]).toUpperCase();
+const derniere = j => (evsDe(j.id)[0] || {}).date;
+
+/* ---------- rendu ---------- */
+function rendre() {
+  document.body.classList.toggle("pil", ROLE === "pil");
+  document.getElementById("nav").innerHTML = [["jeunes", ROLE === "pil" ? "Jeunes du territoire" : "Mes jeunes"], ["saisie", "📝 Saisie"], ["agents", "👥 Agents" + (ROLE !== "pil" && nonLus(ME) ? ` <span class="badge">${nonLus(ME)}</span>` : "")], ["comptage", "Comptage"]]
+    .map(([v, l]) => `<button data-nav="${v}" class="${(VUE === v || (VUE === "fiche" && v === "jeunes") || (VUE === "agent" && v === "agents")) ? "on" : ""}">${l}</button>`).join("") + '<span class="sep"></span>';
+  document.getElementById("role").value = ROLE;
+  document.getElementById("btnTrace").hidden = ROLE === "pil";
+  const v = document.getElementById("vue");
+  v.innerHTML = VUE === "fiche" ? vueFiche() : VUE === "comptage" ? vueComptage() : VUE === "saisie" ? vueSaisie() : VUE === "agents" ? vueAgents() : VUE === "agent" ? vueAgent() : vueJeunes();
+}
+function pills(name, xs, on, multi) {
+  return `<div class="pilules pil-s" style="margin:0" data-group="${name}" data-multi="${multi ? 1 : 0}">` + xs.map(x => `<button type="button" class="pilule ${on.includes(x) ? "on" : ""}" data-val="${esc(x)}">${esc(x)}</button>`).join("") + "</div>";
+}
+
+function vueJeunes() {
+  const liste = S.J.filter(j => ROLE === "pil" || PERIM === "tous" || refAct(j).agent === ME)
+    .map(j => ({ j, d: derniere(j) })).sort((a, b) => (a.d || "").localeCompare(b.d || ""));
+  const sans = liste.filter(x => !x.d || ecart(x.d) > SEUIL).length, dep = liste.filter(x => x.j.etape && x.j.etape.date < auj()).length;
+  const nbT = S.E.filter(e => liste.some(x => e.jeunes.includes(x.j.id)) && ecart(e.date) <= 90).length;
+  return `<div class="bar">${ROLE === "pil" ? "" : `<span class="pilules" style="margin:0">${[["mes", "Mes jeunes"], ["tous", "Tout le BEF"]].map(([k, l]) => `<button class="pilule ${PERIM === k ? "on" : ""}" data-perim="${k}">${l}</button>`).join("")}</span>
+  <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-act="legere">+ Jeune sans fiche</button><button class="btn" data-act="trace">+ Trace</button></span>`}</div>
+  <div class="tuiles"><div class="tuile"><b>${liste.length}</b><span>jeunes${ROLE === "pil" ? "" : PERIM === "mes" ? " que je suis" : " du BEF"}</span></div>
+  <div class="tuile ${sans ? "alerte" : ""}"><b>${sans}</b><span>sans trace depuis plus de 4 semaines</span></div>
+  <div class="tuile ${dep ? "alerte" : ""}"><b>${dep}</b><span>prochaine étape dépassée</span></div><div class="tuile"><b>${nbT}</b><span>traces sur 90 jours</span></div></div>
+  <div class="carte"><h3>${ROLE === "pil" ? "Jeunes du territoire" : "Jeunes suivis"} <small>les plus anciennes traces en premier · alerte au-delà de ${SEUIL} jours</small></h3><div class="defile"><table class="t"><thead><tr><th>Jeune</th><th>Référent</th><th>Dispositif</th><th>Dernière trace</th><th class="n">Depuis</th><th>Prochaine étape</th>${ROLE === "pil" ? "" : "<th></th>"}</tr></thead><tbody>
+  ${liste.map(({ j, d }) => { const e = d ? ecart(d) : null, al = e === null || e > SEUIL, ed = j.etape && j.etape.date < auj();
+    return `<tr class="clic" data-jeune="${j.id}"><td style="white-space:nowrap"><b>${nomJ(j)}</b></td><td>${esc(refAct(j).agent)}</td>
+    <td>${j.pafi ? '<span class="tag t-hors">PAFI</span>' : j.legere ? '<span class="tag t-leg">fiche légère</span>' : '<span class="tag t-gris">suivi</span>'}</td>
+    <td>${d ? fmt(d) : "—"}</td><td class="n">${e === null ? "—" : al ? `<span class="tag t-of">${e} j</span>` : e + " j"}</td>
+    <td>${j.etape ? `${esc(j.etape.txt)} · ${court(j.etape.date)}${ed ? ' <span class="tag t-of">dépassée</span>' : ""}` : '<span class="vide">—</span>'}</td>
+    ${ROLE === "pil" ? "" : `<td><button class="btn petit sec" data-act="trace" data-pour="${j.id}">+ trace</button></td>`}</tr>`; }).join("")}</tbody></table></div></div>`;
+}
+
+function evHTML(e) {
+  const c = CAT[e.quoi], pil = ROLE === "pil";
+  const qui = e.qui.length ? " · " + e.qui.map(esc).join(", ") : "", comm = e.comm ? " · " + esc(e.comm).toLowerCase() : "";
+  const det = e.det && !pil ? `<div class="c">${[e.det.lieu && "Lieu : " + esc(e.det.lieu), e.det.presents?.length && "Présents : " + e.det.presents.map(esc).join(", "), e.det.situation && "Situation : " + esc(e.det.situation), e.det.projet && "Projet : " + esc(e.det.projet), e.det.rgpd && "Consentement RGPD : " + esc(e.det.rgpd)].filter(Boolean).join(" · ")}</div>` : "";
+  const multi = e.jeunes.length > 1 ? ` <span class="tag t-gris">${e.jeunes.length} jeunes</span>` : "";
+  return `<div class="ev ${c === "of" ? "trace" : c}"><div class="h">${court(e.date)} · ${ag(e.agent)}</div><b>${esc(e.quoi)}</b>${c === "of" ? ' <span class="tag t-ofc">OF</span>' : ""}${multi}<span class="note">${qui}${comm}</span>${e.txt && !pil ? `<div class="c">${esc(e.txt)}</div>` : ""}${det}</div>`;
+}
+function vueFiche() {
+  const j = J(CUR), pil = ROLE === "pil", evs = evsDe(j.id);
+  const visibles = FILTRE === "scol" || FILTRE === "dispo" ? [] : evs.filter(e => FILTRE === "tout" || CAT[e.quoi] === FILTRE);
+  const scolF = FILTRE === "tout" || FILTRE === "scol" ? (j.scol || []) : [];
+  const dispF = FILTRE === "tout" || FILTRE === "dispo" ? (j.dispos || []) : [];
+  const refs = j.referents.slice().reverse(); let fil = "";
+  refs.forEach((r, i) => {
+    const fin = i === 0 ? "9999" : refs[i - 1].du;
+    fil += `<div class="periode ${i ? "anc" : ""}"><span class="rond">${esc(r.agent.slice(0, 2).toUpperCase())}</span>${i ? "Référent précédent" : "Référent actuel"} : ${ag(r.agent)} · ${i ? `${court(r.du)} → ${court(refs[i - 1].du)}` : "depuis le " + fmt(r.du)}</div>`;
+    const items = visibles.filter(e => e.date >= (i === refs.length - 1 ? "0000" : r.du) && e.date < fin).map(e => ({ d: e.date, h: evHTML(e), k: 1 }));
+    scolF.filter(x => x.du >= (i === refs.length - 1 ? "0000" : r.du) && x.du < fin).forEach(x => items.push({ d: x.du, k: 1,
+      h: `<div class="ev scol"><div class="h">${court(x.du)} · scolarité</div><b>🏫 ${esc(x.type)} · ${esc(x.etab)}</b><span class="note"> · ${esc(x.classe)}${x.filiere ? " " + esc(x.filiere) : ""}${x.au ? " · jusqu'au " + fmt(x.au) : " · en cours"}${x.motif ? " · " + esc(x.motif) : ""}</span></div>` }));
+    if (FILTRE === "tout" || FILTRE === "act") S.A.filter(x => x.jeunes?.includes(j.id) && x.date >= (i === refs.length - 1 ? "0000" : r.du) && x.date < fin).forEach(x => items.push({ d: x.date, k: 1,
+      h: `<div class="ev hors"><div class="h">${court(x.date)} · ${ag(x.agent)}</div><b>📌 ${esc(x.type)}</b><span class="note"> · activité de l'agent rattachée à ce jeune</span></div>` }));
+    if (FILTRE === "tout") S.M.filter(m => m.jeune === j.id && m.date >= (i === refs.length - 1 ? "0000" : r.du) && m.date < fin).forEach(m => items.push({ d: m.date, k: 1,
+      h: `<div class="ev msg"><div class="h">${court(m.date)} · ${ag(m.de)} → ${ag(m.a)}</div><b>✉ Transmission</b>${m.lu ? "" : ' <span class="tag t-of">non lue</span>'}${pil ? "" : `<div class="c">${esc(m.txt)}</div>`}</div>` }));
+    dispF.filter(x => x.du >= (i === refs.length - 1 ? "0000" : r.du) && x.du < fin).forEach(x => items.push({ d: x.du, k: 1, h: dispoHTML(x) }));
+    if (j.pafi && j.pafi.debut >= r.du && j.pafi.debut < fin) items.push({ d: j.pafi.debut, h: `<div class="jalon">● PAFI formalisé le ${fmt(j.pafi.debut)} · ${esc(j.pafi.type)} · ${esc(j.pafi.structure)}</div>`, k: 2 });
+    S.P.filter(p => p.jeune === j.id && p.date === r.du && i < refs.length - 1).forEach(p => items.push({ d: p.date, k: 0,
+      h: `<div class="passnote"><b>Note de passation · ${fmt(p.date)} · de ${ag(p.de)} à ${ag(p.a)}</b>${pil ? "" : `<br>${esc(p.ou)} ${p.encours ? "En cours : " + esc(p.encours) : ""} ${p.contacts ? "Contacts : " + esc(p.contacts) : ""}`}</div>` }));
+    items.sort((a, b) => b.d.localeCompare(a.d) || b.k - a.k);
+    fil += items.map(x => x.h).join("") || '<p class="note">Rien sur cette période.</p>';
+  });
+  const nb = c => evs.filter(e => CAT[e.quoi] === c).length;
+  const amont = j.pafi ? evs.filter(e => e.date < j.pafi.debut).length : 0;
+  const chips = j.motifs.map(x => pil && SENS.has(x.m) ? null : `<span class="mchip ${x.m === j.principal ? "pr" : SENS.has(x.m) ? "s" : ""}">${x.m === j.principal ? "★ " : SENS.has(x.m) ? "🔒 " : ""}${esc(x.m)}</span>`).filter(Boolean);
+  const nbS = j.motifs.filter(x => SENS.has(x.m)).length;
+  if (pil && nbS) chips.push(`<span class="mchip m">🔒 ${nbS} motif${nbS > 1 ? "s" : ""} sensible${nbS > 1 ? "s" : ""}, masqué${nbS > 1 ? "s" : ""}</span>`);
+  const qui = {}; evs.forEach(e => e.qui.forEach(q => qui[q] = (qui[q] || 0) + 1));
+  const quiL = Object.entries(qui).sort((a, b) => b[1] - a[1]), mx = quiL.length ? quiL[0][1] : 1;
+  return `<p style="margin:0 0 10px"><button class="lien" data-nav="jeunes">← ${pil ? "Jeunes du territoire" : "Mes jeunes"}</button></p>
+  <div class="tete" style="align-items:flex-start"><div class="av">${initiales(j)}</div><div style="flex:1;min-width:200px"><b>${nomJ(j)}</b><div class="meta">${esc(j.classe)} · ${esc(j.etab)} · BEF ${esc(j.bef)} · référent : ${ag(refAct(j).agent)}</div><div class="mchips">${chips.join("") || '<span class="note">aucun motif saisi</span>'}</div></div>
+  ${j.pafi ? `<span class="tag t-hors">PAFI depuis le ${court(j.pafi.debut)}</span>` : j.legere ? '<span class="tag t-leg">fiche légère</span>' : ""}
+  ${pil ? "" : `<div class="act"><button class="btn sec" data-form="eleve" data-pour="${j.id}">Fiche élève</button><button class="btn sec" data-form="dispo" data-pour="${j.id}">+ Dispositif</button>${j.pafi ? "" : '<button class="btn sec" data-act="pafi">Formaliser un PAFI</button>'}<button class="btn sec" data-act="motifs">Motifs</button><button class="btn sec" data-act="transmettre">✉ Transmettre</button><button class="btn sec" data-act="passation">Changer de référent</button><button class="btn" data-act="trace" data-pour="${j.id}">+ Trace</button></div>`}</div>
+  <div class="onglets"><button data-onglet="fil" class="${ONGLET === "fil" ? "on" : ""}">🧵 Fil du suivi</button><button data-onglet="scol" class="${ONGLET === "scol" ? "on" : ""}">🏫 Scolarité N / N-1 / N-2</button></div>
+  ${ONGLET === "scol" ? `<div class="carte cadre-onglet">${ongletScol(j)}</div>` : `<div class="grille"><div class="carte cadre-onglet"><div class="bar">${[["tout", "Tout"], ["trace", "Traces"], ["ent", "Entretiens"], ["act", "Actions"], ["of", "OF"], ["dispo", "Hors établissement"], ["scol", "Scolarité"]].map(([k, l]) => `<button class="pilule ${FILTRE === k ? "on" : ""}" data-filtre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${evs.length} éléments, du plus récent au plus ancien</span></div>
+  ${pil ? '<p class="avert" style="margin-top:0">Vue pilote : identité, commentaires, détails d\'entretien et motifs sensibles masqués.</p>' : ""}<div class="fil">${fil}</div></div>
+  <div><div class="carte etape"><h3>Prochaine étape ${pil ? "" : '<button class="lien" data-act="etape">modifier</button>'}</h3>${j.etape ? `<b>${esc(j.etape.txt)}</b><div class="note">prévue le ${fmt(j.etape.date)}${j.etape.date < auj() ? ' · <span class="tag t-of">dépassée</span>' : ""}</div>` : '<span class="vide">Aucune</span>'}</div>
+  <div class="carte"><h3>Le suivi en chiffres</h3><div class="mini"><div><b>${nb("trace")}</b><span>traces de prévention</span></div><div><b>${nb("ent")}</b><span>entretiens</span></div><div><b>${nb("act")}</b><span>actions d'accompagnement</span></div><div><b>${nb("of")}</b><span>événements OF</span></div></div>
+  ${j.pafi ? `<p class="note">${amont} élément${amont > 1 ? "s" : ""} avant le PAFI (travail amont) · ${evs.length - amont} depuis</p>` : ""}</div>
+  ${(j.dispos || []).length ? `<div class="carte"><h3>Hors établissement</h3>${j.dispos.map(d => `<div class="mhist"><b>${esc(d.type)}</b><span>${esc(d.structure || "")} · depuis le ${court(d.du)}${d.au ? " → " + court(d.au) : ""} · ${esc(d.statut)}</span></div>`).join("")}</div>` : ""}
+  <div class="carte"><h3>Motifs d'accompagnement</h3>${j.motifs.length ? j.motifs.map(x => pil && SENS.has(x.m) ? "" : `<div class="mhist"><b>${x.m === j.principal ? "★ " : ""}${SENS.has(x.m) ? "🔒 " : ""}${esc(x.m)}</b><span>${court(x.date)} · ${esc(x.agent)}</span></div>`).join("") + (pil && nbS ? `<div class="mhist"><b style="color:var(--gris)">🔒 ${nbS} motif(s) sensible(s)</b><span>référent seulement</span></div>` : "") : '<span class="vide">Aucun</span>'}</div>
+  <div class="carte"><h3>Agents intervenus</h3>${Object.entries(evs.reduce((o, e) => (o[e.agent] = (o[e.agent] || 0) + 1, o), {})).sort((x, y) => y[1] - x[1]).map(([a, n]) => `<div class="ref"><b>${ag(a)}</b><span>${n} élément${n > 1 ? "s" : ""}${a === refAct(j).agent ? " · référent" : ""}</span></div>`).join("") || '<span class="vide">—</span>'}</div>
+  <div class="carte"><h3>Référents successifs</h3>${refs.map((r, i) => `<div class="ref"><b>${ag(r.agent)}</b><span>${i ? `${court(r.du)} → ${court(refs[i - 1].du)}` : "depuis le " + fmt(r.du)}</span></div>`).join("")}</div>
+  <div class="carte"><h3>Avec qui</h3>${quiL.map(([q, n]) => `<div class="compte"><span>${esc(q)}</span><span class="b" style="width:${n / mx * 100}%"></span><span class="n">${n}</span></div>`).join("") || '<span class="vide">—</span>'}</div></div></div>`}`;
+}
+function ongletScol(j) {
+  const rows = (j.scol || []).slice().sort((a, b) => b.du.localeCompare(a.du)), pil = ROLE === "pil";
+  const rang = a => { const d = 2026 - Number(a.slice(0, 4)); return d === 0 ? "N" : "N-" + d; };
+  const chrono = rows.slice().reverse(), dur = x => Math.max(1, ecart(x.du) - (x.au ? ecart(x.au) : 0)), tot = chrono.reduce((t, x) => t + dur(x), 0);
+  const cou = ["#16537F", "#5b7fa3", "#8a9aa8", "#c0873a", "#6b46c1", "#1d7a46"];
+  const cetteAnnee = rows.filter(x => x.annee === "2026-2027");
+  return `<h3 style="margin-top:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">Parcours scolaire ${pil ? "" : '<button class="btn sec petit" data-act="scol">+ Ajouter un établissement</button>'}</h3>
+  <div class="defile"><table class="t"><thead><tr><th>Année</th><th>Du</th><th>Au</th><th>Type</th><th>Établissement</th><th>Classe</th><th>Filière</th><th>Motif de fin</th></tr></thead><tbody>
+  ${rows.map(x => `<tr><td style="white-space:nowrap"><b>${rang(x.annee)}</b> · ${esc(x.annee)}</td><td>${fmt(x.du)}</td><td>${x.au ? fmt(x.au) : '<i class="vide">en cours</i>'}</td><td>${esc(x.type)}</td><td>${esc(x.etab)}</td><td>${esc(x.classe)}</td><td>${esc(x.filiere || "")}</td><td>${esc(x.motif || "")}</td></tr>`).join("") || '<tr><td colspan="8" class="vide">Aucun établissement enregistré.</td></tr>'}</tbody></table></div>
+  ${chrono.length ? `<h3 style="margin-top:14px">Frise</h3><div class="frise">${chrono.map((x, i) => `<div style="width:${dur(x) / tot * 100}%;background:${cou[i % cou.length]}" title="${esc(x.annee + " · " + x.etab)}">${esc(x.classe)}</div>`).join("")}</div>` : ""}
+  ${cetteAnnee.length > 1 ? `<div class="carte ctrl" style="margin-top:12px"><h3>À vérifier</h3><p>Plusieurs établissements cette année (${cetteAnnee.map(x => esc(x.etab)).join(" puis ")}).</p></div>` : ""}
+  <p class="note">Repris de l'onglet « Scolarité N / N-1 / N-2 » du widget : chaque établissement apparaît aussi dans le fil du suivi (filtre « Scolarité »).</p>`;
+}
+function modalScol(j) {
+  const f = ouvrir(`<h3>Ajouter un établissement · ${nomJ(j)}</h3><div class="form"><label>Année scolaire<select id="s-an"><option>2026-2027</option><option>2025-2026</option><option>2024-2025</option></select></label>
+  <label>Du<input type="date" id="s-du" value="${auj()}"></label><label>Au<input type="date" id="s-au"></label><label>Type<select id="s-ty"><option>CLG</option><option>LP</option><option>LPO</option><option>LGT</option><option>MFR</option><option>CFA Apprentissage</option><option>EREA</option><option>Non scolarisé</option></select></label>
+  <label class="large">Établissement<input id="s-et"></label><label>Classe<input id="s-cl" value="${esc(j.classe)}"></label><label>Filière<input id="s-fi"></label><label>Motif de fin<select id="s-mo"><option></option><option>Démission</option><option>Changement d'orientation</option><option>Déménagement</option><option>Exclusion définitive</option><option>Redoublement</option><option>Fin d'année</option></select></label></div>
+  <div class="pied"><span class="msg" id="s-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Enregistrer</button></div>`);
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const g = id => f.querySelector(id).value.trim();
+    if (!g("#s-et")) return f.querySelector("#s-msg").textContent = "Indiquez l'établissement.";
+    (j.scol = j.scol || []).push({ id: nid(), annee: g("#s-an"), du: g("#s-du") || auj(), au: g("#s-au"), type: g("#s-ty"), etab: g("#s-et"), classe: g("#s-cl"), filiere: g("#s-fi"), motif: g("#s-mo") });
+    fermer(f); flash("Établissement ajouté"); rendre(); });
+}
+
+function bars(L, sens) {
+  const mx = Math.max(1, ...L.map(x => x[1]));
+  return L.map(([a, n]) => { const s = sens && SENS.has(a), masque = n < 5;
+    return `<div class="compte ${s ? "s" : ""}" style="grid-template-columns:minmax(0,190px) 1fr 34px"><span>${s ? "🔒 " : ""}${esc(a)}</span><span class="b" style="width:${(masque ? 2 : n) / mx * 100}%"></span><span class="n">${masque ? "&lt; 5" : n}</span></div>`; }).join("");
+}
+function vueComptage() {
+  const jj = S.J, tot = S.E.length, avec = jj.filter(j => j.motifs.length);
+  const parCat = Object.keys(CATLIB).map(c => [CATLIB[c], S.E.filter(e => CAT[e.quoi] === c).length]);
+  const quoi = {}; S.E.forEach(e => quoi[e.quoi] = (quoi[e.quoi] || 0) + 1);
+  const qui = {}; S.E.forEach(e => e.qui.forEach(q => qui[q] = (qui[q] || 0) + 1));
+  const pr = {}, tous = {}; avec.forEach(j => { pr[j.principal] = (pr[j.principal] || 0) + 1; j.motifs.forEach(x => tous[x.m] = (tous[x.m] || 0) + 1); });
+  const tri = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
+  const dist = [1, 2, 3, 4].map(k => avec.filter(j => k < 4 ? j.motifs.length === k : j.motifs.length >= 4).length);
+  const pc = n => avec.length ? Math.round(n / avec.length * 100) : 0, cols = ["#8fb6e0", "#4f8fd0", "#2a6db5", "#16537F"];
+  const amont = jj.filter(j => j.pafi).map(j => evsDe(j.id).filter(e => e.date < j.pafi.debut).length);
+  return `<div class="tuiles"><div class="tuile"><b>${tot}</b><span>éléments pointés</span></div><div class="tuile"><b>${jj.length}</b><span>jeunes</span></div>
+  <div class="tuile"><b>${(tot / jj.length).toFixed(1).replace(".", ",")}</b><span>éléments par jeune en moyenne</span></div>
+  <div class="tuile"><b>${amont.length ? (amont.reduce((a, b) => a + b, 0) / amont.length).toFixed(1).replace(".", ",") : "—"}</b><span>éléments avant un PAFI, en moyenne (${amont.length} PAFI)</span></div>
+  <div class="tuile"><b>${pc(dist[2] + dist[3])} %</b><span>cumulent 3 motifs ou plus</span></div></div>
+  <div class="carte"><h3>Cumul des difficultés <small>nombre de motifs par jeune</small></h3><div class="dist">${dist.map((n, i) => n ? `<div style="width:${pc(n)}%;background:${cols[i]}">${i < 3 ? i + 1 : "4+"} · ${pc(n)} %</div>` : "").join("")}</div></div>
+  <div class="deux"><div class="carte"><h3>Par catégorie</h3>${bars(parCat)}</div><div class="carte"><h3>Avec qui <small>un élément à deux interlocuteurs compte pour chacun</small></h3>${bars(tri(qui))}</div>
+  <div class="carte"><h3>Par type</h3>${bars(tri(quoi))}</div>
+  </div><div class="deux" style="margin-top:12px"><div class="carte"><h3>Motif principal <small>chaque jeune compté une fois</small></h3>${bars(tri(pr), 1)}</div><div class="carte"><h3>Tous les motifs cochés <small>un jeune compte pour chacun de ses motifs</small></h3>${bars(tri(tous), 1)}</div></div>
+  <p class="note">Tout effectif inférieur à 5 s'affiche « &lt; 5 » pour qu'on ne puisse pas reconnaître un jeune.</p>`;
+}
+
+/* ---------- fenêtres ---------- */
+function ouvrir(html) { const f = document.createElement("div"); f.className = "modal-fond"; f.innerHTML = `<form class="modal" novalidate>${html}</form>`; document.body.appendChild(f); return f; }
+const fermer = f => f.remove();
+const lirePills = (f, g) => [...f.querySelectorAll(`[data-group="${g}"] .on`)].map(b => b.dataset.val);
+const quoiPills = on => QUOI.map(([g, , xs]) => `<div class="sous">${g}</div>` + xs.map(x => `<button type="button" class="pilule ${on === x ? "on" : ""}" data-val="${esc(x)}">${esc(x)}</button>`).join("")).join("");
+
+function modalTrace(pour) {
+  let choisis = pour ? [pour] : [];
+  const f = ouvrir(`<h3>+ Trace</h3><p class="note" style="margin:-6px 0 12px">Trois clics : quoi, avec qui, comment. Le texte est facultatif.</p>
+  <div class="lbl">Jeune(s) concerné(s)</div><div class="srch" id="chips"></div><div class="sugg" id="sugg" hidden></div>
+  <div class="grp"><span>Quoi</span><div class="pilules pil-s" style="margin:0" data-group="quoi" data-multi="0">${quoiPills("")}</div></div>
+  <div class="grp"><span>Avec qui</span>${pills("qui", QUI, [], 1)}</div><div class="grp"><span>Comment</span>${pills("comm", COMM, [], 0)}</div>
+  <div class="ligne-form"><label>Date<input type="date" id="t-date" value="${auj()}"></label><label style="flex:1;min-width:200px">Commentaire (facultatif, factuel)<input id="t-txt"></label></div>
+  <details class="det" id="t-det"><summary>Détails de l'entretien</summary><div class="form" style="margin-top:10px"><label>Lieu<select id="t-lieu"><option></option>${LIEUX.map(x => `<option>${x}</option>`).join("")}</select></label>
+  <label class="large">Personnes présentes${pills("pres", PRESENTS, [], 1)}</label><label class="large">Situation constatée<textarea id="t-sit"></textarea></label><label class="large">Projet du jeune<textarea id="t-proj"></textarea></label>
+  <label>Consentement RGPD recueilli<select id="t-rgpd"><option></option><option>Oui</option><option>Non</option></select></label></div></details>
+  <div class="avert" style="margin-top:12px">« Soin » et « Exemption OF » : on note seulement le fait, jamais le contenu ni la nature du soin.</div>
+  <div class="pied"><span class="msg" id="t-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn" id="t-ok">Enregistrer</button></div>`);
+  const chips = () => { f.querySelector("#chips").innerHTML = choisis.map(id => `<span class="chip">${nomJ(J(id))} <button type="button" class="lien" data-retire="${id}">✕</button></span>`).join("") + '<input id="t-q" placeholder="nom du jeune…" autocomplete="off">';
+    f.querySelector("#t-ok").textContent = choisis.length > 1 ? `Enregistrer pour ${choisis.length} jeunes` : "Enregistrer"; f.querySelector("#t-q").focus(); };
+  chips();
+  f.addEventListener("input", ev => { if (ev.target.id !== "t-q") return; const q = ev.target.value.trim().toLowerCase(), s = f.querySelector("#sugg");
+    const r = q.length < 2 ? [] : S.J.filter(j => !choisis.includes(j.id) && (j.nom + " " + j.prenom).toLowerCase().includes(q)).slice(0, 6);
+    s.hidden = !r.length; s.innerHTML = r.map(j => `<div data-ajoute="${j.id}" style="cursor:pointer">${esc(j.prenom)} ${esc(j.nom)} · ${esc(j.bef)} · ${esc(j.etab)}</div>`).join(""); });
+  f.addEventListener("click", ev => { const a = ev.target.closest("[data-ajoute]"), r = ev.target.closest("[data-retire]");
+    if (a) { choisis.push(+a.dataset.ajoute); f.querySelector("#sugg").hidden = true; chips(); }
+    if (r) { choisis = choisis.filter(x => x !== +r.dataset.retire); chips(); }
+    const p = ev.target.closest("[data-group=quoi] .pilule"); if (p) f.querySelector("#t-det").open = CAT[p.dataset.val] === "ent"; });
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault();
+    const quoi = lirePills(f, "quoi")[0], msg = f.querySelector("#t-msg");
+    if (!choisis.length) return msg.textContent = "Choisissez au moins un jeune.";
+    if (!quoi) return msg.textContent = "Choisissez « quoi ».";
+    const g = id => f.querySelector(id).value.trim();
+    const det = f.querySelector("#t-det").open ? { lieu: g("#t-lieu"), presents: lirePills(f, "pres"), situation: g("#t-sit"), projet: g("#t-proj"), rgpd: g("#t-rgpd") } : null;
+    S.E.push({ id: nid(), jeunes: choisis.slice(), date: g("#t-date") || auj(), quoi, qui: lirePills(f, "qui"), comm: lirePills(f, "comm")[0] || "", txt: g("#t-txt"), det, agent: ME });
+    fermer(f); flash(`Trace enregistrée pour ${choisis.length} jeune${choisis.length > 1 ? "s" : ""}`); rendre(); });
+}
+function motifsForm(j) {
+  const on = j ? j.motifs.map(x => x.m) : [];
+  return FAM.map(([fam, s, xs]) => `<div class="fam ${s ? "sens" : ""}"><h5>${fam}${s ? ' <span class="cad">🔒 donnée sensible</span>' : ""}</h5>${pills("mot", xs, on, 1)}</div>`).join("") +
+  `<div class="ligne-form"><label>Motif principal ★<select id="m-pr">${MOTIFS.map(m => `<option ${j && j.principal === m ? "selected" : ""}>${m}</option>`).join("")}</select></label><span class="note" style="flex:1">Pas de texte libre sur les motifs.</span></div>`;
+}
+function lireMotifs(f, j, msg) {
+  const ms = [...new Set(lirePills(f, "mot"))], pr = f.querySelector("#m-pr").value;
+  if (ms.length && !ms.includes(pr)) { msg.textContent = "Le motif principal doit faire partie des motifs cochés."; return null; }
+  const anc = j ? j.motifs : [];
+  return { motifs: ms.map(m => anc.find(x => x.m === m) || { m, date: auj(), agent: ME }), principal: ms.length ? pr : null };
+}
+function modalMotifs(j) {
+  const f = ouvrir(`<h3>Motifs d'accompagnement · ${nomJ(j)}</h3><p class="note" style="margin:-6px 0 12px">Un motif ajouté garde sa date : on voit ce qui est apparu en cours de suivi.</p>${motifsForm(j)}
+  <div class="pied"><span class="msg" id="m-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Enregistrer</button></div>`);
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const r = lireMotifs(f, j, f.querySelector("#m-msg")); if (!r) return; Object.assign(j, r); fermer(f); flash("Motifs enregistrés"); rendre(); });
+}
+function modalPafi(j) {
+  const amont = evsDe(j.id).length;
+  const f = ouvrir(`<h3>Formaliser un PAFI · ${nomJ(j)}</h3><p class="note" style="margin:-6px 0 12px">Les ${amont} élément(s) déjà pointé(s) deviennent le travail amont de ce PAFI.</p>
+  <div class="form"><label>Début du PAFI<input type="date" id="p-d" value="${auj()}"></label><label>Type<select id="p-t"><option>Pôle</option><option>Coordination</option></select></label><label>Structure porteuse<input id="p-s" value="Pôle de ${esc(j.bef)}"></label></div>
+  <div class="lbl" style="margin-top:14px">Motifs d'accompagnement</div>${motifsForm(j)}
+  <div class="pied"><span class="msg" id="m-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Formaliser le PAFI</button></div>`);
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const r = lireMotifs(f, j, f.querySelector("#m-msg")); if (!r) return;
+    Object.assign(j, r, { legere: false, pafi: { debut: f.querySelector("#p-d").value || auj(), type: f.querySelector("#p-t").value, structure: f.querySelector("#p-s").value } }); fermer(f); flash("PAFI formalisé"); rendre(); });
+}
+function modalPassation(j) {
+  const r = refAct(j), evs = evsDe(j.id).filter(e => e.date >= r.du), qui = {}; evs.forEach(e => e.qui.forEach(q => qui[q] = (qui[q] || 0) + 1));
+  const f = ouvrir(`<h3>Changer de référent · ${nomJ(j)}</h3><div class="form"><label>Nouveau référent<select id="r-a">${AGENTS.filter(a => a !== r.agent).map(a => `<option>${a}</option>`).join("")}</select></label><label>À partir du<input type="date" id="r-d" value="${auj()}"></label></div>
+  <div class="calc" style="margin-top:12px"><h4>Résumé automatique du suivi de ${esc(r.agent)}</h4><p>Depuis le ${fmt(r.du)} · ${evs.length} élément(s) · dernier : ${evs[0] ? esc(evs[0].quoi) + " le " + fmt(evs[0].date) : "—"}</p><p>Avec qui : ${Object.entries(qui).map(([q, n]) => esc(q) + " " + n).join(", ") || "—"}</p></div>
+  <div class="form"><label class="large">Où en est le jeune ?<textarea id="r-ou"></textarea></label><label class="large">Ce qui est en cours<textarea id="r-ec"></textarea></label><label class="large">Contacts utiles<input id="r-c"></label>
+  <label>Prochaine étape<input id="r-e"></label><label>Pour le<input type="date" id="r-ed"></label></div>
+  <div class="pied"><span class="msg" id="r-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Valider la passation</button></div>`);
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const g = id => f.querySelector(id).value.trim(), d = g("#r-d") || auj();
+    if (d <= r.du) return f.querySelector("#r-msg").textContent = "La date doit suivre le début du référent actuel.";
+    if (!g("#r-ou")) return f.querySelector("#r-msg").textContent = "Dites en une phrase où en est le jeune.";
+    j.referents.push({ agent: g("#r-a"), du: d }); S.P.push({ jeune: j.id, date: d, de: r.agent, a: g("#r-a"), ou: g("#r-ou"), encours: g("#r-ec"), contacts: g("#r-c") });
+    if (g("#r-e")) j.etape = { txt: g("#r-e"), date: g("#r-ed") || d }; fermer(f); flash("Passation enregistrée"); rendre(); });
+}
+function modalEtape(j) {
+  const f = ouvrir(`<h3>Prochaine étape</h3><div class="form"><label class="large">Quoi<input id="e-t" value="${esc(j.etape?.txt || "")}"></label><label>Pour le<input type="date" id="e-d" value="${j.etape?.date || ""}"></label></div>
+  <div class="pied"><button type="button" class="btn sec" data-efface>Effacer</button><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Enregistrer</button></div>`);
+  f.addEventListener("click", ev => { if (ev.target.closest("[data-efface]")) { j.etape = null; fermer(f); rendre(); } });
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const t = f.querySelector("#e-t").value.trim(); j.etape = t ? { txt: t, date: f.querySelector("#e-d").value || auj() } : null; fermer(f); rendre(); });
+}
+function modalLegere() {
+  const f = ouvrir(`<h3>Jeune sans fiche : fiche légère</h3><p class="note" style="margin:-6px 0 12px">Identité, BEF et établissement suffisent pour commencer à pointer. L'entretien pourra venir plus tard.</p>
+  <div class="form"><label>Nom<input id="l-n"></label><label>Prénom<input id="l-p"></label><label>Date de naissance<input type="date" id="l-d"></label><label>BEF<select id="l-b"><option>Saintes</option><option>Bordeaux Sud</option><option>Limoges</option><option>Pau</option></select></label><label class="large">Établissement<input id="l-e"></label></div>
+  <div class="ok-flash" id="l-info" style="margin-top:12px" hidden></div>
+  <div class="pied"><span class="msg" id="l-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Créer puis pointer</button></div>`);
+  const cherche = () => { const g = id => f.querySelector(id).value.trim().toLowerCase(), i = f.querySelector("#l-info");
+    const ex = g("#l-n") && g("#l-p") && S.J.find(j => j.nom.toLowerCase() === g("#l-n") && j.prenom.toLowerCase() === g("#l-p") && (!g("#l-d") || j.naiss === g("#l-d")));
+    i.hidden = !g("#l-n"); i.className = ex ? "avert" : "ok-flash"; i.style.marginTop = "12px";
+    i.innerHTML = ex ? `Ce jeune existe déjà (${esc(ex.etab)}). <button type="button" class="lien" data-ouvre="${ex.id}">Ouvrir sa fiche</button>` : "Aucun jeune trouvé avec ce nom : une fiche légère sera créée."; return ex; };
+  f.addEventListener("input", cherche);
+  f.addEventListener("click", ev => { const o = ev.target.closest("[data-ouvre]"); if (o) { fermer(f); VUE = "fiche"; CUR = +o.dataset.ouvre; rendre(); } });
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const g = id => f.querySelector(id).value.trim();
+    if (!g("#l-n") || !g("#l-p")) return f.querySelector("#l-msg").textContent = "Nom et prénom sont nécessaires.";
+    if (cherche()) return f.querySelector("#l-msg").textContent = "Ce jeune existe déjà.";
+    const j = { id: nid(), nom: g("#l-n").toUpperCase(), prenom: g("#l-p"), naiss: g("#l-d"), bef: g("#l-b"), etab: g("#l-e") || "établissement non précisé", classe: "—", referents: [{ agent: ME, du: auj() }], pafi: null, motifs: [], principal: null, etape: null, legere: true };
+    S.J.push(j); fermer(f); VUE = "fiche"; CUR = j.id; rendre(); modalTrace(j.id); });
+}
+function flash(t) { const d = document.getElementById("flash"); d.textContent = t; d.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => d.hidden = true, 2500); }
+
+/* ---------- formulaires de saisie ---------- */
+const FORMS = [
+  { id: "eleve", n: 1, t: "Fiche de saisie élève", d: "Identification, entretien, scolarité, analyse de la situation, accompagnement et sortie. Reprend la fiche Saisie de Grist.", etat: "existant" },
+  { id: "dispo", n: 2, t: "Dispositifs hors établissement", d: "Un jeune suivi dans une structure extérieure : pôle, micro-lycée, E2C, EPIDE, mission locale, service civique, soin…", etat: "nouveau" }];
+const DISPOS = [["Remédiation MLDS hors EPLE", ["Pôle PAFI (hors établissement)", "Pôle de remobilisation", "Micro-lycée", "SAS de positionnement"]],
+  ["Insertion et formation", ["École de la 2e chance (E2C)", "EPIDE", "Mission locale : Contrat d'engagement jeune", "Service civique", "Organisme de formation (région, AFPA…)", "Prépa apprentissage"]],
+  ["Éducatif, social et soin", ["Dispositif relais (classe ou atelier)", "Accueil de jour ASE", "Accueil PJJ (UEAJ, STEMO)", "Structure de soin (CMP, CMPP, hôpital de jour)", "Établissement médico-social (IME, ITEP, SESSAD)"]],
+  ["Autre", ["Autre dispositif"]]];
+const RYTHMES = ["Temps plein", "Temps partagé avec l'établissement", "Quelques demi-journées", "Ponctuel"];
+const STATUTS = ["Orienté, en attente", "En cours", "Terminé", "Abandon", "Refusé par la structure"];
+const DEVENIRS = ["Retour en établissement", "Apprentissage", "Formation qualifiante", "Emploi", "Autre dispositif", "Sans solution", "Sans objet (en cours)"];
+let FORM = null, FORM_JEUNE = "";
+
+function vueSaisie() {
+  if (FORM === "eleve") return formEleve();
+  if (FORM === "dispo") return formDispo();
+  const recents = S.J.flatMap(j => (j.dispos || []).map(d => ({ j, d }))).sort((a, b) => b.d.saisi.localeCompare(a.d.saisi)).slice(0, 8);
+  return `<div class="carte" style="border-left:4px solid var(--bleu)"><h3 style="margin:0 0 4px">Formulaires de saisie</h3><p class="note" style="margin:0">Choisissez le formulaire. Chacun reste court et peut se remplir en plusieurs fois.</p></div>
+  <div class="cartes-form">${FORMS.map(f => `<button class="fcarte" data-form="${f.id}"><span class="fn">${f.n}</span><b>${esc(f.t)}</b><span>${esc(f.d)}</span><em class="tag ${f.etat === "nouveau" ? "t-hors" : "t-gris"}">${f.etat === "nouveau" ? "nouveau" : "déjà dans le widget"}</em></button>`).join("")}
+  <div class="fcarte vide-c"><span class="fn">3</span><b>À compléter</b><span>Prochain formulaire à définir.</span></div></div>
+  <div class="carte"><h3>Dernières saisies de dispositifs hors établissement</h3><div class="defile"><table class="t"><thead><tr><th>Jeune</th><th>Dispositif</th><th>Structure</th><th>Du</th><th>Statut</th><th>Saisi par</th></tr></thead><tbody>
+  ${recents.map(({ j, d }) => `<tr class="clic" data-jeune="${j.id}"><td><b>${nomJ(j)}</b></td><td>${esc(d.type)}</td><td>${esc(d.structure)}</td><td>${fmt(d.du)}</td><td>${tagStatut(d.statut)}</td><td>${esc(d.agent)}</td></tr>`).join("") || '<tr><td colspan="6" class="vide">Aucune saisie.</td></tr>'}</tbody></table></div></div>`;
+}
+const tagStatut = s => `<span class="tag ${s === "En cours" ? "t-hors" : s === "Abandon" || s === "Refusé par la structure" ? "t-of" : "t-gris"}">${esc(s)}</span>`;
+const choixJeune = (id, vide) => `<label class="large">Jeune<select id="${id}"><option value="">${vide}</option>${S.J.slice().sort((a, b) => a.nom.localeCompare(b.nom)).map(j => `<option value="${j.id}" ${String(j.id) === String(FORM_JEUNE) ? "selected" : ""}>${nomJ(j)} · ${esc(j.etab)}</option>`).join("")}</select></label>`;
+const enteteForm = (n, t, sous) => `<p style="margin:0 0 10px"><button class="lien" data-form="">← Formulaires de saisie</button></p>
+  <div class="carte fhead"><span class="fn">${n}</span><div><h3 style="margin:0">${t}</h3><p class="note" style="margin:2px 0 0">${sous}</p></div></div>`;
+
+function champ(c, lab, ty, ch, val) {
+  const v = esc(val ?? ""), id = "fe-" + c;
+  if (ty === "choice") return `<label>${esc(lab)}<select id="${id}"><option></option>${ch.map(x => `<option ${x === val ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
+  if (ty === "multi") return `<label class="large">${esc(lab)}<span class="cases">${ch.map(x => `<span><input type="checkbox" name="${id}" value="${esc(x)}" ${(val || []).includes(x) ? "checked" : ""}> ${esc(x)}</span>`).join("")}</span></label>`;
+  if (ty === "date") return `<label>${esc(lab)}<input type="date" id="${id}" value="${v}"></label>`;
+  if (ty === "long") return `<label class="large">${esc(lab)}<textarea id="${id}">${v}</textarea></label>`;
+  return `<label>${esc(lab)}<input id="${id}" value="${v}"></label>`;
+}
+function formEleve() {
+  if (ROLE === "pil") return enteteForm(1, "Fiche de saisie élève", "Lecture seule pour les pilotes.") + '<p class="avert">Les pilotes ne saisissent pas de fiche.</p>';
+  const j = FORM_JEUNE ? J(+FORM_JEUNE) : null, f = j ? (j.fiche || {}) : {};
+  const pre = j ? { BEF: j.bef, Nom: j.nom, Prenom: j.prenom, Date_naissance: j.naiss, EPLE: j.etab, Annee_scolaire: "2026-2027", Entretien_realise_par: ME, Type_entretien: "Entretien de situation", Date_entretien: auj(), ...f }
+                : { Annee_scolaire: "2026-2027", Entretien_realise_par: ME, Type_entretien: "Entretien de situation", Date_entretien: auj() };
+  return enteteForm(1, "Fiche de saisie élève", "Mêmes rubriques que la fiche Saisie du widget. Seul l'essentiel est obligatoire : nom, prénom, BEF, établissement.") +
+  `<form class="carte" id="form-eleve" novalidate><div class="form">${choixJeune("fe-jeune", "Nouveau jeune")}</div>
+  ${FORM_ELEVE.map(([r, fs], i) => `<details class="rub" ${i < 4 ? "open" : ""}><summary>${esc(r)}</summary><div class="form">${fs.map(([c, l, t, ch]) => champ(c, l, t, ch, pre[c])).join("")}</div></details>`).join("")}
+  <div class="pied"><span class="msg" id="fe-msg"></span><button type="button" class="btn sec" data-form="">Annuler</button><button class="btn">Enregistrer la fiche</button></div></form>`;
+}
+function enregistrerEleve(form) {
+  const g = c => { const el = form.querySelector("#fe-" + c); return el ? el.value.trim() : ""; }, rec = {};
+  FORM_ELEVE.forEach(([, fs]) => fs.forEach(([c, , t]) => { rec[c] = t === "multi" ? [...form.querySelectorAll(`[name="fe-${c}"]:checked`)].map(x => x.value) : g(c); }));
+  const msg = form.querySelector("#fe-msg");
+  if (!rec.Nom || !rec.Prenom || !rec.BEF || !rec.EPLE) return msg.textContent = "Nom, prénom, BEF et établissement sont nécessaires.";
+  let j = g("jeune") ? J(+g("jeune")) : null;
+  if (!j) { const ex = S.J.find(x => x.nom.toLowerCase() === rec.Nom.toLowerCase() && x.prenom.toLowerCase() === rec.Prenom.toLowerCase());
+    if (ex) return msg.innerHTML = `Ce jeune existe déjà. Choisissez-le dans la liste « Jeune » en haut.`;
+    j = { id: nid(), nom: rec.Nom.toUpperCase(), prenom: rec.Prenom, naiss: rec.Date_naissance, bef: rec.BEF, etab: rec.EPLE, classe: rec.Niveau || "—", referents: [{ agent: ME, du: auj() }], pafi: null, motifs: [], principal: null, etape: null, legere: false,
+      scol: [{ id: nid(), annee: "2026-2027", du: "2026-09-01", au: "", type: rec.Type_etablissement || "", etab: rec.EPLE, classe: rec.Niveau || "", filiere: rec.Filiere || "", motif: "" }] };
+    S.J.push(j); }
+  Object.assign(j, { nom: rec.Nom.toUpperCase(), prenom: rec.Prenom, naiss: rec.Date_naissance || j.naiss, bef: rec.BEF, etab: rec.EPLE, classe: rec.Niveau || j.classe, legere: false, fiche: rec });
+  if (rec.Date_entretien && !S.E.some(e => e.jeunes.includes(j.id) && e.date === rec.Date_entretien && CAT[e.quoi] === "ent"))
+    S.E.push({ id: nid(), jeunes: [j.id], date: rec.Date_entretien, quoi: rec.Type_entretien === "Entretien de prévention" ? "Entretien de suivi" : "Entretien de situation", qui: ["Jeune"], comm: "Présentiel", txt: rec.Synthese_besoin || "Fiche de saisie élève", agent: ME, det: null });
+  if (rec.Accompagnement_Academique === "PAFI" && !j.pafi) j.pafi = { debut: rec.Date_entree_dispositif || auj(), type: "Coordination", structure: rec.EPLE };
+  FORM = null; VUE = "fiche"; CUR = j.id; ONGLET = "fil"; FILTRE = "tout"; flash("Fiche élève enregistrée"); rendre(); window.scrollTo(0, 0);
+}
+function formDispo() {
+  if (ROLE === "pil") return enteteForm(2, "Dispositifs hors établissement", "Lecture seule pour les pilotes.") + '<p class="avert">Les pilotes ne saisissent pas.</p>';
+  const opt = (xs, v) => xs.map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
+  return enteteForm(2, "Dispositifs hors établissement", "Pour un jeune accueilli, même à temps partiel, dans une structure extérieure à son établissement. La saisie apparaît dans son fil du suivi.") +
+  `<form class="carte" id="form-dispo" novalidate><div class="form">${choixJeune("fd-jeune", "Choisir le jeune…")}</div>
+  <details class="rub" open><summary>Le dispositif</summary><div class="form">
+  <label class="large">Dispositif<select id="fd-type"><option></option>${DISPOS.map(([g, xs]) => `<optgroup label="${esc(g)}">${opt(xs)}</optgroup>`).join("")}</select></label>
+  <label>Précision si « Autre »<input id="fd-autre"></label><label>Structure d'accueil<input id="fd-struct" placeholder="ex. E2C de Saintes"></label><label>Commune<input id="fd-commune"></label>
+  <label>Contact dans la structure<input id="fd-contact" placeholder="nom, fonction"></label><label>Téléphone ou courriel du contact<input id="fd-tel"></label></div></details>
+  <details class="rub" open><summary>Entrée</summary><div class="form">
+  <label>Orienté par<select id="fd-par"><option></option>${opt(["Référent MLDS", "Établissement", "CIO", "Mission locale", "ASE", "PJJ", "Famille", "Autre"])}</select></label>
+  <label>Date d'entrée<input type="date" id="fd-du" value="${auj()}"></label><label>Rythme<select id="fd-rythme">${opt(RYTHMES)}</select></label>
+  <label>Toujours inscrit dans son établissement<select id="fd-inscrit">${opt(["Oui", "Non", "Ne sait pas"])}</select></label>
+  <label class="large">Motif d'orientation<select id="fd-motif"><option></option>${FAM.map(([g, , xs]) => `<optgroup label="${esc(g)}">${opt(xs)}</optgroup>`).join("")}</select></label>
+  <label class="large">Objectif<textarea id="fd-obj" placeholder="ce qu'on attend du dispositif pour ce jeune"></textarea></label></div></details>
+  <details class="rub" open><summary>Suivi et sortie</summary><div class="form">
+  <label>Statut<select id="fd-statut">${opt(STATUTS, "En cours")}</select></label><label>Date de sortie<input type="date" id="fd-au"></label>
+  <label>Devenir à la sortie<select id="fd-devenir">${opt(DEVENIRS, "Sans objet (en cours)")}</select></label>
+  <label class="large">Commentaire<textarea id="fd-comm"></textarea></label></div></details>
+  <div class="pied"><span class="msg" id="fd-msg"></span><button type="button" class="btn sec" data-form="">Annuler</button><button class="btn">Enregistrer</button></div></form>`;
+}
+function enregistrerDispo(form) {
+  const g = id => form.querySelector("#fd-" + id).value.trim(), msg = form.querySelector("#fd-msg");
+  if (!g("jeune")) return msg.textContent = "Choisissez le jeune.";
+  if (!g("type")) return msg.textContent = "Choisissez le dispositif.";
+  if (g("type") === "Autre dispositif" && !g("autre")) return msg.textContent = "Précisez le dispositif.";
+  if (["Terminé", "Abandon"].includes(g("statut")) && !g("au")) return msg.textContent = "Indiquez la date de sortie.";
+  const j = J(+g("jeune"));
+  (j.dispos = j.dispos || []).push({ id: nid(), type: g("type") === "Autre dispositif" ? g("autre") : g("type"), structure: g("struct"), commune: g("commune"), contact: g("contact"), tel: g("tel"), par: g("par"),
+    du: g("du") || auj(), rythme: g("rythme"), inscrit: g("inscrit"), motif: g("motif"), obj: g("obj"), statut: g("statut"), au: g("au"), devenir: g("devenir"), comm: g("comm"), agent: ME, saisi: auj() });
+  FORM = null; VUE = "fiche"; CUR = j.id; ONGLET = "fil"; FILTRE = "tout"; flash("Dispositif enregistré"); rendre(); window.scrollTo(0, 0);
+}
+const dispoHTML = d => `<div class="ev dispo"><div class="h">${court(d.du)} · ${ag(d.agent)}</div><b>🏢 ${esc(d.type)}</b> ${tagStatut(d.statut)}<span class="note">${d.structure ? " · " + esc(d.structure) : ""}${d.commune ? ", " + esc(d.commune) : ""} · ${esc(d.rythme)}${d.au ? " · jusqu'au " + fmt(d.au) : ""}${d.devenir && d.devenir !== "Sans objet (en cours)" ? " · devenir : " + esc(d.devenir) : ""}</span>${ROLE !== "pil" && (d.obj || d.comm) ? `<div class="c">${esc([d.obj, d.comm].filter(Boolean).join(" · "))}</div>` : ""}</div>`;
+
+/* ---------- fiches agents, reliées aux fiches jeunes ---------- */
+const AGINFO = { "cmlds.17": "Coordonnateur·rice MLDS", "cmlds.33": "Coordonnateur·rice MLDS", "agent.lr": "Chargé·e de mission MLDS", "cmlds.24": "Coordonnateur·rice MLDS" };
+const ACT_AG = ["Information / sensibilisation", "Réunion partenariale", "GPDS, cellule de veille", "Montage d'action", "Formation dispensée", "Formation suivie", "Gestion administrative"];
+let CURA = null, AFILTRE = "tout";
+const ag = a => `<button class="lien ag" data-agent="${esc(a)}">${esc(a)}</button>`;
+const nonLus = a => (S.M || []).filter(m => m.a === a && !m.lu).length;
+const befDe = a => { const c = {}; S.J.filter(j => refAct(j).agent === a).forEach(j => c[j.bef] = (c[j.bef] || 0) + 1); return Object.entries(c).sort((x, y) => y[1] - x[1]).map(x => x[0])[0] || "—"; };
+function vueAgents() {
+  const L = AGENTS.map(a => { const js = S.J.filter(j => refAct(j).agent === a), ev = S.E.filter(e => e.agent === a);
+    return { a, js: js.length, sans: js.filter(j => { const d = derniere(j); return !d || ecart(d) > SEUIL; }).length, t30: ev.filter(e => ecart(e.date) <= 30).length,
+      hors: (S.A || []).filter(x => x.agent === a && ecart(x.date) <= 90).length, inter: new Set(ev.flatMap(e => e.jeunes)).size }; });
+  return `<div class="carte"><h3>Agents <small>chaque trace saisie sur une fiche jeune compte aussi dans l'activité de l'agent : rien à saisir deux fois</small></h3><div class="defile"><table class="t"><thead><tr><th>Agent</th><th>BEF</th><th class="n">Jeunes en référence</th><th class="n">Jeunes rencontrés</th><th class="n">Sans trace &gt; 4 sem.</th><th class="n">Traces 30 j</th><th class="n">Activité sans jeune (90 j)</th></tr></thead><tbody>
+  ${L.map(x => `<tr class="clic" data-agent="${esc(x.a)}"><td><b>${esc(x.a)}</b>${x.a === ME ? ' <span class="tag t-gris">moi</span>' : ""}${x.a === ME && nonLus(ME) ? ` <span class="tag t-of">✉ ${nonLus(ME)}</span>` : ""}<div class="note">${esc(AGINFO[x.a] || "")}</div></td><td>${esc(befDe(x.a))}</td><td class="n">${x.js}</td><td class="n">${x.inter}</td><td class="n">${x.sans ? `<span class="tag t-of">${x.sans}</span>` : 0}</td><td class="n">${x.t30}</td><td class="n">${x.hors}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function vueAgent() {
+  const a = CURA, pil = ROLE === "pil", moi = a === ME && !pil;
+  const ev = S.E.filter(e => e.agent === a), act = (S.A || []).filter(x => x.agent === a);
+  const js = S.J.filter(j => refAct(j).agent === a).map(j => ({ j, d: derniere(j) })).sort((x, y) => (x.d || "").localeCompare(y.d || ""));
+  const autres = [...new Set(ev.flatMap(e => e.jeunes))].map(J).filter(j => j && refAct(j).agent !== a);
+  const pass = (S.P || []).filter(p => p.de === a || p.a === a).sort((x, y) => y.date.localeCompare(x.date));
+  const msgs = (S.M || []).filter(m => m.a === a || m.de === a).sort((x, y) => y.date.localeCompare(x.date));
+  const items = [];
+  if (AFILTRE !== "sans") ev.forEach(e => items.push({ d: e.date, h: `<div class="ev ${CAT[e.quoi] === "of" ? "trace" : CAT[e.quoi]}"><div class="h">${court(e.date)}</div><b>${esc(e.quoi)}</b><span class="note"> · ${e.jeunes.map(id => J(id)).filter(Boolean).map(j => `<button class="lien" data-ouvre-jeune="${j.id}">${nomJ(j)}</button>`).join(", ")}${e.qui.length ? " · avec " + e.qui.map(esc).join(", ") : ""}</span></div>` }));
+  if (AFILTRE !== "jeunes") act.forEach(x => items.push({ d: x.date, h: `<div class="ev hors"><div class="h">${court(x.date)} · sans jeune nommé</div><b>📌 ${esc(x.type)}</b><span class="note">${x.duree ? " · " + esc(x.duree) : ""}${x.jeunes?.length ? " · concerne " + x.jeunes.map(id => J(id)).filter(Boolean).map(j => `<button class="lien" data-ouvre-jeune="${j.id}">${nomJ(j)}</button>`).join(", ") : ""}</span>${x.txt && !pil ? `<div class="c">${esc(x.txt)}</div>` : ""}</div>` }));
+  items.sort((x, y) => y.d.localeCompare(x.d));
+  const mois = {}; [...ev.map(e => [e.date.slice(0, 7), CAT[e.quoi]]), ...act.map(x => [x.date.slice(0, 7), "hors"])].forEach(([m, c]) => { mois[m] = mois[m] || {}; mois[m][c] = (mois[m][c] || 0) + 1; });
+  const ms = Object.keys(mois).sort().slice(-4), mx = Math.max(1, ...ms.map(m => Object.values(mois[m]).reduce((s, n) => s + n, 0)));
+  const COUL = { trace: "#8a9aa8", ent: "#16537F", act: "#1d7a46", of: "#b5650d", hors: "#6b46c1" };
+  const nomMois = m => ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][+m.slice(5) - 1];
+  return `<p style="margin:0 0 10px"><button class="lien" data-nav="agents">← Agents</button></p>
+  <div class="tete"><div class="av" style="background:var(--violet)">${esc(a.slice(0, 2).toUpperCase())}</div><div style="flex:1;min-width:200px"><b>${esc(a)}</b><div class="meta">${esc(AGINFO[a] || "")} · BEF ${esc(befDe(a))}</div></div>
+  ${moi ? '<div class="act"><button class="btn sec" data-act="horsjeune">+ Activité sans jeune</button><button class="btn" data-act="trace">+ Trace</button></div>' : ""}</div>
+  <div class="tuiles"><div class="tuile"><b>${js.length}</b><span>jeunes en référence</span></div><div class="tuile"><b>${autres.length}</b><span>autres jeunes rencontrés (réunions, relais)</span></div>
+  <div class="tuile"><b>${ev.filter(e => ecart(e.date) <= 30).length}</b><span>traces sur 30 jours</span></div><div class="tuile"><b>${act.filter(x => ecart(x.date) <= 90).length}</b><span>activités sans jeune sur 90 jours</span></div></div>
+  <div class="grille"><div class="carte cadre-onglet"><div class="bar">${[["tout", "Toute l'activité"], ["jeunes", "Avec des jeunes"], ["sans", "Sans jeune"]].map(([k, l]) => `<button class="pilule ${AFILTRE === k ? "on" : ""}" data-afiltre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${items.length} éléments · un clic sur un jeune ouvre sa fiche</span></div>
+  <div class="fil">${items.slice(0, 60).map(x => x.h).join("") || '<p class="note">Rien.</p>'}</div></div>
+  <div>${moi || (!pil && msgs.length) ? `<div class="carte"><h3>✉ Transmissions ${nonLus(a) ? `<span class="tag t-of">${nonLus(a)} à lire</span>` : ""}</h3>${msgs.slice(0, 6).map(m => { const j = J(m.jeune); return `<div class="msgag ${m.a === a && !m.lu ? "nl" : ""}"><div class="note">${court(m.date)} · ${m.de === a ? "à " + ag(m.a) : "de " + ag(m.de)} · <button class="lien" data-ouvre-jeune="${j.id}">${nomJ(j)}</button></div>${pil ? "" : esc(m.txt)}${m.a === a && !m.lu && moi ? ` <button class="lien" data-lu="${m.id}">marquer lu</button>` : ""}</div>`; }).join("") || '<span class="vide">Aucune</span>'}</div>` : ""}
+  <div class="carte"><h3>Ses jeunes</h3>${js.map(({ j, d }) => { const e = d ? ecart(d) : null; return `<div class="compte clic" data-ouvre-jeune="${j.id}"><span>${nomJ(j)}</span><span class="note">${esc(j.etab)}</span><span class="n">${e === null || e > SEUIL ? `<span class="tag t-of">${e === null ? "—" : e + " j"}</span>` : e + " j"}</span></div>`; }).join("") || '<span class="vide">Aucun</span>'}</div>
+  <div class="carte"><h3>Activité par mois</h3>${ms.map(m => { const t = Object.values(mois[m]).reduce((s, n) => s + n, 0); return `<div class="moisag"><span>${nomMois(m)}</span><span class="pile">${Object.entries(mois[m]).map(([c, n]) => `<i style="width:${n / mx * 100}%;background:${COUL[c]}" title="${esc(c === "hors" ? "Sans jeune" : CATLIB[c])} : ${n}"></i>`).join("")}</span><span class="n">${t}</span></div>`; }).join("")}
+  <p class="note" style="margin:8px 0 0">${Object.entries(COUL).map(([c, k]) => `<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${k}"></span> ${c === "hors" ? "Sans jeune" : esc(CATLIB[c])}`).join(" &nbsp; ")}</p></div>
+  ${pass.length ? `<div class="carte"><h3>Passations</h3>${pass.map(p => `<div class="ref"><b>${p.de === a ? "Donnée à " + ag(p.a) : "Reçue de " + ag(p.de)}</b><span>${court(p.date)} · <button class="lien" data-ouvre-jeune="${p.jeune}">${nomJ(J(p.jeune))}</button></span></div>`).join("")}</div>` : ""}
+  ${autres.length ? `<div class="carte"><h3>Autres jeunes rencontrés</h3>${autres.slice(0, 12).map(j => `<div class="ref"><button class="lien" data-ouvre-jeune="${j.id}">${nomJ(j)}</button><span>référent : ${ag(refAct(j).agent)}</span></div>`).join("")}</div>` : ""}</div></div>`;
+}
+function modalHorsJeune() {
+  const f = ouvrir(`<h3>+ Activité sans jeune</h3><p class="note" style="margin:-6px 0 12px">Ce qui ne concerne pas un jeune en particulier : réunion, intervention en classe, formation… Vous pouvez quand même rattacher des jeunes : l'activité apparaîtra dans leur fil.</p>
+  <div class="grp"><span>Quoi</span>${pills("type", ACT_AG, [], 0)}</div>
+  <div class="form"><label>Date<input type="date" id="h-d" value="${auj()}"></label><label>Durée<select id="h-du"><option></option><option>Moins d'1 h</option><option>1 à 2 h</option><option>Demi-journée</option><option>Journée</option></select></label>
+  <label class="large">Jeunes concernés (facultatif)<select id="h-j" multiple size="4">${S.J.filter(j => refAct(j).agent === ME).map(j => `<option value="${j.id}">${nomJ(j)}</option>`).join("")}</select></label><label class="large">Note<textarea id="h-t"></textarea></label></div>
+  <div class="pied"><span class="msg" id="h-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Enregistrer</button></div>`);
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const ty = lirePills(f, "type")[0];
+    if (!ty) return f.querySelector("#h-msg").textContent = "Choisissez quoi.";
+    S.A.push({ id: nid(), agent: ME, date: f.querySelector("#h-d").value || auj(), type: ty, duree: f.querySelector("#h-du").value, jeunes: [...f.querySelector("#h-j").selectedOptions].map(o => +o.value), txt: f.querySelector("#h-t").value.trim() });
+    fermer(f); flash("Activité enregistrée"); rendre(); });
+}
+function modalTransmettre(j) {
+  const f = ouvrir(`<h3>✉ Transmettre à un collègue · ${nomJ(j)}</h3><p class="note" style="margin:-6px 0 12px">Le message arrive sur la fiche de l'agent et reste dans le fil du jeune. Pas de courriel, pas de copie ailleurs.</p>
+  <div class="form"><label>À<select id="t-a">${AGENTS.filter(a => a !== ME).map(a => `<option ${a === refAct(j).agent ? "selected" : ""}>${a}</option>`).join("")}</select></label><label class="large">Message<textarea id="t-t" placeholder="ex. La famille a rappelé, rendez-vous fixé jeudi"></textarea></label></div>
+  <div class="pied"><span class="msg" id="t-msg"></span><button type="button" class="btn sec" data-close>Annuler</button><button class="btn">Transmettre</button></div>`);
+  f.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); const t = f.querySelector("#t-t").value.trim();
+    if (!t) return f.querySelector("#t-msg").textContent = "Écrivez le message.";
+    S.M.push({ id: nid(), jeune: j.id, de: ME, a: f.querySelector("#t-a").value, date: auj(), txt: t, lu: false }); fermer(f); flash("Transmis à " + f.querySelector("#t-a").value); rendre(); });
+}
+
+/* ---------- événements ---------- */
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  const pil = t.closest(".modal [data-group] .pilule");
+  if (pil) { const g = pil.closest("[data-group]"); if (g.dataset.multi !== "1") g.querySelectorAll(".pilule").forEach(b => b !== pil && b.classList.remove("on")); pil.classList.toggle("on"); return; }
+  if (t.closest("[data-close]")) return fermer(t.closest(".modal-fond"));
+  if (t.classList.contains("modal-fond")) return fermer(t);
+  const fo = t.closest("[data-form]"); if (fo) { FORM = fo.dataset.form || null; FORM_JEUNE = fo.dataset.pour || ""; VUE = "saisie"; rendre(); return window.scrollTo(0, 0); }
+  const lu = t.closest("[data-lu]"); if (lu) { const m = S.M.find(x => x.id === +lu.dataset.lu); if (m) m.lu = true; return rendre(); }
+  const oj = t.closest("[data-ouvre-jeune]"); if (oj && !t.closest(".modal")) { VUE = "fiche"; CUR = +oj.dataset.ouvreJeune; FILTRE = "tout"; ONGLET = "fil"; rendre(); return window.scrollTo(0, 0); }
+  const af = t.closest("[data-afiltre]"); if (af) { AFILTRE = af.dataset.afiltre; return rendre(); }
+  const ga = t.closest("[data-agent]"); if (ga) { VUE = "agent"; CURA = ga.dataset.agent; AFILTRE = "tout"; rendre(); return window.scrollTo(0, 0); }
+  const n = t.closest("[data-nav]"); if (n) { VUE = n.dataset.nav; FILTRE = "tout"; FORM = null; return rendre(); }
+  const p = t.closest("[data-perim]"); if (p) { PERIM = p.dataset.perim; return rendre(); }
+  const fi = t.closest("[data-filtre]"); if (fi) { FILTRE = fi.dataset.filtre; return rendre(); }
+  const og = t.closest("[data-onglet]"); if (og) { ONGLET = og.dataset.onglet; return rendre(); }
+  const a = t.closest("[data-act]");
+  if (a) { const j = J(CUR), k = a.dataset.act;
+    if (k === "trace") return modalTrace(a.dataset.pour ? +a.dataset.pour : null);
+    if (k === "legere") return modalLegere();
+    if (k === "pafi") return modalPafi(j); if (k === "motifs") return modalMotifs(j); if (k === "passation") return modalPassation(j); if (k === "etape") return modalEtape(j); if (k === "scol") return modalScol(j); if (k === "transmettre") return modalTransmettre(j); if (k === "horsjeune") return modalHorsJeune(); }
+  const r = t.closest("tr[data-jeune]"); if (r) { VUE = "fiche"; CUR = +r.dataset.jeune; FILTRE = "tout"; ONGLET = "fil"; rendre(); window.scrollTo(0, 0); }
+});
+document.addEventListener("submit", ev => { if (ev.target.id === "form-eleve") { ev.preventDefault(); enregistrerEleve(ev.target); } if (ev.target.id === "form-dispo") { ev.preventDefault(); enregistrerDispo(ev.target); } });
+document.addEventListener("change", ev => { if (ev.target.id === "fe-jeune") { FORM_JEUNE = ev.target.value; rendre(); } });
+document.getElementById("role").addEventListener("change", e => { ROLE = e.target.value; rendre(); });
+document.getElementById("reset").addEventListener("click", () => { if (document.getElementById("reset").dataset.sure) { delete document.getElementById("reset").dataset.sure; S = seed(); VUE = "jeunes"; rendre(); flash("Données de test remises à zéro"); }
+  else { document.getElementById("reset").dataset.sure = 1; document.getElementById("reset").textContent = "Confirmer ?"; setTimeout(() => { delete document.getElementById("reset").dataset.sure; document.getElementById("reset").textContent = "Réinitialiser"; }, 3000); } });
+document.getElementById("btnTrace").addEventListener("click", () => modalTrace(VUE === "fiche" ? CUR : null));
+
+window.claude?.hot?.ready ? window.claude.hot.ready(init) : init(window.claude?.hot?.data ?? {});
+}
+
+</script>
+</body></html>

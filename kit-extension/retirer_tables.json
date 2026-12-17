@@ -1,0 +1,43 @@
+{
+ "_lisezmoi": "Retire les tables ajoutées par le kit (et leurs données). À n'utiliser que pour revenir en arrière.",
+ "1_suivi_detaille": [
+  [
+   "RemoveTable",
+   "Journal"
+  ],
+  [
+   "RemoveTable",
+   "Referents"
+  ],
+  [
+   "RemoveTable",
+   "Passations"
+  ],
+  [
+   "RemoveTable",
+   "Motifs_jeune"
+  ],
+  [
+   "RemoveTable",
+   "Suivi_jeune"
+  ],
+  [
+   "RemoveTable",
+   "Dispositifs_hors"
+  ],
+  [
+   "RemoveTable",
+   "Transmissions"
+  ],
+  [
+   "RemoveTable",
+   "Activites_agent"
+  ]
+ ],
+ "2_scolarite": [
+  [
+   "RemoveTable",
+   "Scolarite"
+  ]
+ ]
+}

@@ -1,20 +1,20 @@
 # REPÈRES · Nouvelle-Aquitaine (MLDS et FSE)
 
-Widget personnalisé Grist, construit à partir du document et des widgets du collègue (REPÈRES v2, Normandie).
+Widget personnalisé Grist, construit à partir d'un document Grist de référence et de ses widgets (REPÈRES v2).
 
 ## Les trois espaces
 
 Un sélecteur en tête permet de passer d'un espace à l'autre. Chaque espace a sa couleur.
 
-- **MLDS** (bleu) : les fiches EDS/EDP du collègue (table `Saisie`), présentées en formulaire.
+- **MLDS** (bleu) : les fiches EDS/EDP du document de référence (table `Saisie`), présentées en formulaire.
   - Étapes ① entretien, ② accompagnement, ③ situation finale.
   - Scolarité N, N-1 et N-2 (plusieurs établissements par an), suivi des contacts (guide REMÉDIATION), parcours OF.
-  - Les cinq modules du collègue : tableaux de bord, synthèse, enquête DGESCO, enquête OF, import CSV.
+  - Les cinq modules du document de référence : tableaux de bord, synthèse, enquête DGESCO, enquête OF, import CSV.
 - **FSE** (vert) : une base à part (table `Participants_FSE`), saisie par d'autres personnes.
   - Participants, pièces justificatives, indicateurs avec export CSV, opérations (`Operations_FSE`).
 - **Tous** (graphite) : les deux bases réunies, en consultation.
   - Un jeune par ligne, avec ses deux suivis et une frise commune.
-  - Le même jeune est reconnu dans les deux bases par la même clé que chez le collègue : nom, prénom et date de naissance.
+  - Le même jeune est reconnu dans les deux bases par la même clé que le document de référence : nom, prénom et date de naissance.
   - On y trouve aussi l'onglet 🔒 Démissions, réservé au titulaire, et l'Administration.
 
 Un espace auquel la personne n'a pas droit apparaît grisé (🔒).
@@ -42,7 +42,7 @@ Le fichier d'autorisations du kit accepte une colonne facultative `Espaces` : la
 - `index.html` : la page.
 - `app.js` : l'espace MLDS, les démissions et l'administration.
 - `espaces.js` : les espaces FSE et Tous.
-- `modules/` : le code des widgets du collègue, repris tel quel dans un cadre isolé.
+- `modules/` : le code des widgets du document de référence, repris tel quel dans un cadre isolé.
 - `demo-data.js` : des données **entièrement fictives**. Hors de Grist, la page tourne en démonstration.
 
 ## Installation dans Grist

@@ -1,4 +1,4 @@
-/* Module « Enquête OF » : code du collègue (Normandie, REPÈRES v2), repris tel quel.
+/* Module « Enquête OF » : code du document Grist de référence (REPÈRES v2), repris tel quel.
    Il s'exécute dans son cadre : document = le cadre du module, grist = l'API du document. */
 REPERES_MODULES["of"] = {
   titre: "Enquête OF",

@@ -1,6 +1,6 @@
 /* REPÈRES · espaces FSE et Tous.
    FSE : une base à part (table Participants_FSE), saisie par d'autres personnes que le MLDS, reliée au volet MLDS par la clé du jeune
-   (nom + prénom + date de naissance, même règle que le collègue). Tous : les deux bases réunies, en consultation.
+   (nom + prénom + date de naissance, même règle que le document de référence). Tous : les deux bases réunies, en consultation.
    S'appuie sur les outils d'app.js (T, IX, MOI, champ, lireForm, ecrire, aller, esc, fmt…). */
 "use strict";
 

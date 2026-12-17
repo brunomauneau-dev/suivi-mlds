@@ -1,0 +1,797 @@
+{
+ "_lisezmoi": "Actions Grist du kit d'extension REPÈRES. Chaque module s'applique seul. Voir LISEZMOI.md.",
+ "1_suivi_detaille": [
+  [
+   "AddTable",
+   "Journal",
+   [
+    {
+     "id": "Cle_jeune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé jeune (écrite par le widget)"
+    },
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Date",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Quoi",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Qui",
+     "type": "ChoiceList",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Comment",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Lieu",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Presents",
+     "type": "ChoiceList",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Texte",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Situation",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Projet",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "RGPD",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Agent",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Groupe",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Source",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ],
+  [
+   "AddTable",
+   "Referents",
+   [
+    {
+     "id": "Cle_jeune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé jeune (écrite par le widget)"
+    },
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Agent",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Du",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ],
+  [
+   "AddTable",
+   "Passations",
+   [
+    {
+     "id": "Cle_jeune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé jeune (écrite par le widget)"
+    },
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Date",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "De",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "A",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Ou",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "En_cours",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Contacts",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ],
+  [
+   "AddTable",
+   "Motifs_jeune",
+   [
+    {
+     "id": "Cle_jeune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé jeune (écrite par le widget)"
+    },
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Motif",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Date",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Agent",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Principal",
+     "type": "Bool",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ],
+  [
+   "AddTable",
+   "Suivi_jeune",
+   [
+    {
+     "id": "Cle_jeune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé jeune (écrite par le widget)"
+    },
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Etape",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Etape_date",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Pafi_type",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Pafi_structure",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ],
+  [
+   "AddTable",
+   "Dispositifs_hors",
+   [
+    {
+     "id": "Cle_jeune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé jeune (écrite par le widget)"
+    },
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Dispositif",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Structure",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Commune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Contact",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Oriente_par",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Du",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Au",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Rythme",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Inscrit",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Motif",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Objectif",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Statut",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Devenir",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Commentaire",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Agent",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ],
+  [
+   "AddTable",
+   "Transmissions",
+   [
+    {
+     "id": "Cle_jeune",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé jeune (écrite par le widget)"
+    },
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Date",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "De",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "A",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Texte",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Lu",
+     "type": "Bool",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ],
+  [
+   "AddTable",
+   "Activites_agent",
+   [
+    {
+     "id": "Agent",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Date",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Type",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Duree",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Jeunes",
+     "type": "ChoiceList",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Texte",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "BEF_Agent",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "a = Autorisations_BEF.lookupOne(Courriel=$Agent)\nreturn a.BEF_Texte if a else ''"
+    }
+   ]
+  ]
+ ],
+ "2_scolarite": [
+  [
+   "AddTable",
+   "Scolarite",
+   [
+    {
+     "id": "Fiche",
+     "type": "Ref:Saisie",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Annee",
+     "type": "Choice",
+     "isFormula": false,
+     "formula": "",
+     "widgetOptions": "{\"choices\": [\"2024-2025\", \"2025-2026\", \"2026-2027\", \"2027-2028\", \"2028-2029\", \"2029-2030\", \"2030-2031\"]}"
+    },
+    {
+     "id": "Du",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Au",
+     "type": "Date",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Type",
+     "type": "Choice",
+     "isFormula": false,
+     "formula": "",
+     "widgetOptions": "{\"choices\": [\"CLG\", \"EREA\", \"LP\", \"LPO\", \"LGT\", \"MFR\", \"Ecole de production\", \"Etablissement médico-social\", \"Non scolarisé\", \"Hors BEF\", \"MLDS\", \"CFA Apprentissage\", \"IEF\", \"PSAD\"]}"
+    },
+    {
+     "id": "EPLE",
+     "type": "Ref:EPLE",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Classe",
+     "type": "Ref:Niveau",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Filiere",
+     "type": "Ref:Filieres",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Motif_fin",
+     "type": "Choice",
+     "isFormula": false,
+     "formula": "",
+     "widgetOptions": "{\"choices\": [\"Fin d'année scolaire\", \"Démission\", \"Déménagement\", \"Réorientation\", \"Rupture de contrat\", \"Exclusion\", \"Autre\"]}"
+    },
+    {
+     "id": "Commentaire",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Dept_etab",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$EPLE.Dept_Nom if $EPLE else ''"
+    },
+    {
+     "id": "BEF_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.BEF_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Dept_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Dept_Nom if $Fiche else ''"
+    },
+    {
+     "id": "EPLE_Nom_Texte",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.EPLE_Nom_Texte if $Fiche else ''"
+    },
+    {
+     "id": "Rattachement_Nom",
+     "type": "Text",
+     "isFormula": true,
+     "formula": "$Fiche.Rattachement_Nom if $Fiche else ''"
+    },
+    {
+     "id": "Accepte_BEF2",
+     "type": "Bool",
+     "isFormula": true,
+     "formula": "bool($Fiche and $Fiche.Accepte_BEF2)"
+    }
+   ]
+  ]
+ ]
+}
