@@ -158,9 +158,9 @@ function ongletFil(j) {
     <div class="bar">${filtres.map(([k, l]) => `<button class="pilule ${S_FILTRE === k ? "on" : ""}" aria-pressed="${S_FILTRE === k}" data-s-filtre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${tout.length} éléments, du plus récent au plus ancien</span></div>
     ${m ? '<p class="avert">Lecture : commentaires, détails d\'entretien et motifs sensibles masqués.</p>' : ""}
     <div class="fil">${fil}</div>
-    <p class="note" style="margin-top:12px">Le fil reprend le journal, les entretiens EDS/EDP, la scolarité et le parcours OF. Le détail de la scolarité reste dans l'onglet « Scolarité N / N-1 / N-2 ».</p></div>
+    <p class="note" style="margin-top:12px">Le fil reprend le journal, les entretiens EDS/EDP, la scolarité et le parcours OF. Le détail de la scolarité est dans l'onglet « Parcours ».</p></div>
   <div>
-    <div class="carte etape"><h3>Prochaine étape ${MOI.lecture ? "" : '<button class="lien" data-s-etape>modifier</button>'}</h3>${s.Etape ? `<b>${esc(s.Etape)}</b><div class="note">prévue le ${fmt(s.Etape_date)}${s.Etape_date && s.Etape_date < auj() ? ' · <span class="tag t-of">dépassée</span>' : ""}</div>` : '<span class="vide">Aucune</span>'}</div>
+    <div class="carte etape"><h3>Prochaine étape ${MOI.lecture ? "" : '<button class="lien" data-s-etape>modifier</button>'}</h3>${s.Etape ? `<b>${esc(s.Etape)}</b><div class="note">prévue le ${fmt(s.Etape_date)}${s.Etape_date && s.Etape_date < auj() ? ' · <span class="tag t-retard">⚠ dépassée</span>' : ""}</div>` : '<span class="vide">Aucune</span>'}</div>
     <div class="carte"><h3>Le suivi en chiffres</h3><div class="mini"><div><b>${nb("trace")}</b><span>traces de prévention</span></div><div><b>${nb("ent") + j.fiches.filter(f => f.Date_entretien).length}</b><span>entretiens</span></div>
       <div><b>${nb("act")}</b><span>actions d'accompagnement</span></div><div><b>${nb("of")}</b><span>événements OF</span></div></div>
       ${p ? `<p class="note">${amont} élément(s) avant le PAFI (travail amont) · ${jr.length - amont} depuis</p>` : ""}</div>
@@ -191,16 +191,21 @@ function vueSuivi() {
     <label><input type="checkbox" id="s-sortis" ${SF.sortis ? "checked" : ""}> avec les jeunes sortis</label>
     ${MOI.lecture ? "" : '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-s-legere>+ Jeune sans fiche</button></span>'}</div>
   <div class="tuiles"><div class="tuile"><b>${sel.length}</b><span>jeunes${SF.sortis ? "" : " en cours de suivi"}</span></div>
-    <div class="tuile ${sans ? "alerte" : ""}"><b>${sans}</b><span>sans trace depuis plus de 4 semaines</span></div>
+    <div class="tuile ${sans ? "alerte" : ""}"><b>${sans}</b><span>sans nouvelles depuis plus de 4 semaines</span></div>
     <div class="tuile ${dep ? "alerte" : ""}"><b>${dep}</b><span>prochaine étape dépassée</span></div><div class="tuile"><b>${t90}</b><span>traces sur 90 jours</span></div></div>
   <div class="carte defile" style="padding:0;max-height:70vh"><table class="t"><thead><tr><th>Jeune</th><th>BEF</th><th>Référent</th><th>Dispositif</th><th>Dernière trace</th><th class="n">Depuis</th><th>Prochaine étape</th>${MOI.lecture ? "" : "<th></th>"}</tr></thead><tbody>
-  ${sel.slice(0, MAX).map(({ j, d }) => { const n = d ? sJours(d) : null, al = actif(j) && (n === null || n > S_SEUIL), s = sjDe(j), ed = s && s.Etape && s.Etape_date && s.Etape_date < auj(), p = pafiDe(j);
-    return `<tr class="clic" data-jeune="${esc(j.cle)}"><td style="white-space:nowrap"><b>${esc(nomJeune(j.der))}</b>${actif(j) ? "" : ' <span class="tag t-gris">sorti</span>'}</td><td>${esc(j.der.BEF_Nom || "")}</td><td>${esc(agentC(referentDe(j))) || '<span class="vide">—</span>'}</td>
+  ${(() => {   // trois groupes : sans nouvelles depuis longtemps, étape dépassée, à jour ; on parle du jeune, jamais de l'agent
+    const lignes = sel.slice(0, MAX).map(x => { const n = x.d ? sJours(x.d) : null, s = sjDe(x.j);
+      return { ...x, n, al: actif(x.j) && (n === null || n > S_SEUIL), ed: !!(s && s.Etape && s.Etape_date && s.Etape_date < auj()) }; });
+    const G = [["Sans nouvelles depuis plus de 4 semaines", lignes.filter(x => x.al)], ["Prochaine étape dépassée", lignes.filter(x => !x.al && x.ed)], ["À jour", lignes.filter(x => !x.al && !x.ed)]];
+    return G.filter(([, xs]) => xs.length).map(([t, xs], i) => `<tr class="grp-t ${i < 2 && t !== "À jour" ? "alerte" : ""}"><th colspan="8">${t} · ${xs.length}</th></tr>` + xs.map(({ j, d, n, al, ed }) => { const s = sjDe(j), p = pafiDe(j);
+    return `<tr class="clic${al || ed ? " a-relancer" : ""}" data-jeune="${esc(j.cle)}"><td style="white-space:nowrap"><b>${esc(nomJeune(j.der))}</b>${actif(j) ? "" : ' <span class="tag t-gris">sorti</span>'}</td><td>${esc(j.der.BEF_Nom || "")}</td><td>${esc(agentC(referentDe(j))) || '<span class="vide">—</span>'}</td>
       <td>${p ? `<span class="tag t-hors">${esc(p.val)}</span>` : legere(j) ? '<span class="tag t-leg">fiche légère</span>' : j.der.Accompagnement_Academique ? `<span class="tag t-gris">${esc(j.der.Accompagnement_Academique)}</span>` : '<span class="tag t-gris">suivi</span>'}</td>
-      <td>${d ? fmt(d) : "—"}</td><td class="n">${n === null ? "—" : al ? `<span class="tag t-of">${n} j</span>` : n + " j"}</td>
-      <td>${s && s.Etape ? `${esc(s.Etape)} · ${court(s.Etape_date)}${ed ? ' <span class="tag t-of">dépassée</span>' : ""}` : '<span class="vide">—</span>'}</td>
-      ${MOI.lecture ? "" : `<td><button class="btn petit sec survol" data-s-trace="${esc(j.cle)}" aria-label="+ trace pour ${esc(nomJeune(j.der))}">+ trace</button></td>`}</tr>`; }).join("") || '<tr><td colspan="8" class="vide">Aucun jeune.</td></tr>'}</tbody></table></div>
-  <p class="note">Les plus anciennes traces en premier. Alerte au-delà de ${S_SEUIL} jours sans trace. ${sel.length > MAX ? `${MAX} premiers affichés.` : ""}</p>`;
+      <td>${d ? fmt(d) : "—"}</td><td class="n">${n === null ? "—" : al ? `<span class="tag t-retard">${n} j</span>` : n + " j"}</td>
+      <td>${s && s.Etape ? `${esc(s.Etape)} · ${court(s.Etape_date)}${ed ? ' <span class="tag t-retard">⚠ dépassée</span>' : ""}` : '<span class="vide">—</span>'}</td>
+      ${MOI.lecture ? "" : `<td><button class="btn petit sec survol" data-s-trace="${esc(j.cle)}" aria-label="+ trace pour ${esc(nomJeune(j.der))}">+ trace</button></td>`}</tr>`; }).join("")).join(""); })() || '<tr><td colspan="8" class="vide">Aucun jeune.</td></tr>'}</tbody></table></div>
+  <p class="note">Dans chaque groupe, les jeunes sans nouvelles depuis le plus longtemps en premier. Alerte au-delà de ${S_SEUIL} jours. ${sel.length > MAX ? `${MAX} premiers affichés.` : ""}
+    <button class="lien" data-nav="fiches">Toutes les fiches ›</button></p>`;
 }
 
 /* ====================================================================== comptage : traces et motifs */
@@ -381,7 +386,7 @@ const dispositifsDe = j => (T.Dispositifs_hors || []).filter(d => d.Cle_jeune ==
 const transDe = j => (T.Transmissions || []).filter(m => m.Cle_jeune === j.cle);
 const sAg = a => a ? `<button class="lien ag" data-s-agent="${esc(a)}">${esc(agentC(a))}</button>` : "";
 const sNonLus = a => (T.Transmissions || []).filter(m => m.A === a && !m.Lu).length;
-const tagStatutD = s => `<span class="tag ${s === "En cours" ? "t-hors" : s === "Abandon" || s === "Refusé par la structure" ? "t-of" : "t-gris"}">${esc(s || "")}</span>`;
+const tagStatutD = s => `<span class="tag ${s === "En cours" ? "t-hors" : s === "Abandon" || s === "Refusé par la structure" ? "t-retard" : "t-gris"}">${esc(s || "")}</span>`;
 const lienJ = cle => { const j = JEUNES.find(x => x.cle === cle); return j ? `<button class="lien" data-jeune="${esc(cle)}">${esc(nomJeune(j.der))}</button>` : ""; };
 const optS = (xs, v) => xs.map(x => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
 function dispoHTML(d) {
@@ -453,14 +458,14 @@ function vueAgent() {
   const COUL = { trace: "#8a9aa8", ent: "#1d7a46", act: "#2a78d6", of: "#b5650d", hors: "#6b46c1" };
   const nomMois = k => ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][+k.slice(5) - 1];
   return `<div class="bar"><button class="btn sec petit" data-nav="agents">‹ Agents</button></div>
-  <div class="tete"><div class="av" style="background:var(--violet)">${esc(agentC(a).slice(0, 2).toUpperCase())}</div><div><b>${esc(agentC(a))}</b><div class="meta">${esc(((T.Autorisations_BEF || []).find(x => x.Courriel === a) || {}).Role || "Agent")} · ${esc(compterPar(js.map(x => x.j), j => j.der.BEF_Nom)[0]?.[0] || "")}</div></div>
+  <div class="tete"><div class="av" style="background:var(--bleu2)">${esc(agentC(a).slice(0, 2).toUpperCase())}</div><div><b>${esc(agentC(a))}</b><div class="meta">${esc(((T.Autorisations_BEF || []).find(x => x.Courriel === a) || {}).Role || "Agent")} · ${esc(compterPar(js.map(x => x.j), j => j.der.BEF_Nom)[0]?.[0] || "")}</div></div>
     ${moi ? '<div class="act"><button class="btn sec" data-s-hors>+ Activité sans jeune</button></div>' : ""}</div>
   <div class="tuiles"><div class="tuile"><b>${js.length}</b><span>jeunes en référence</span></div><div class="tuile"><b>${autres.length}</b><span>autres jeunes rencontrés (réunions, relais)</span></div>
     <div class="tuile"><b>${ev.filter(e => sJours(e.Date) <= 30).length}</b><span>traces sur 30 jours</span></div><div class="tuile"><b>${act.filter(x => sJours(x.Date) <= 90).length}</b><span>activités sans jeune sur 90 jours</span></div></div>
   <div class="grille"><div class="carte"><div class="bar">${[["tout", "Toute l'activité"], ["jeunes", "Avec des jeunes"], ["sans", "Sans jeune"]].map(([k, l]) => `<button class="pilule ${S_AFILTRE === k ? "on" : ""}" aria-pressed="${S_AFILTRE === k}" data-s-afiltre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${items.length} éléments · un clic sur un jeune ouvre sa fiche</span></div>
     <div class="fil">${items.slice(0, 80).map(x => x.h).join("") || '<p class="note">Rien.</p>'}</div>${items.length > 80 ? '<p class="note">80 plus récents affichés.</p>' : ""}</div>
-  <div>${moi || (!m && msgs.length) ? `<div class="carte"><h3>✉ Transmissions ${sNonLus(a) ? `<span class="tag t-of">${sNonLus(a)} à lire</span>` : ""}</h3>${msgs.slice(0, 8).map(x => `<div class="msgag ${x.A === a && !x.Lu ? "nl" : ""}"><div class="note">${court(x.Date)} · ${x.De === a ? "à " + sAg(x.A) : "de " + sAg(x.De)} · ${lienJ(x.Cle_jeune)}</div>${m ? "" : esc(x.Texte || "")}${x.A === a && !x.Lu && moi ? ` <button class="lien" data-s-lu="${x.id}">marquer lu</button>` : ""}</div>`).join("") || '<span class="vide">Aucune</span>'}</div>` : ""}
-    <div class="carte"><h3>Ses jeunes</h3>${js.map(({ j, d }) => { const n = d ? sJours(d) : null; return `<div class="ligj clic" data-jeune="${esc(j.cle)}"><span>${esc(nomJeune(j.der))}</span><span class="note">${esc(j.der.EPLE_Nom_Texte || "")}</span><span class="n">${n === null || n > S_SEUIL ? `<span class="tag t-of">${n === null ? "—" : n + " j"}</span>` : n + " j"}</span></div>`; }).join("") || '<span class="vide">Aucun</span>'}</div>
+  <div>${moi || (!m && msgs.length) ? `<div class="carte"><h3>✉ Transmissions ${sNonLus(a) ? `<span class="tag t-afaire">${sNonLus(a)} à lire</span>` : ""}</h3>${msgs.slice(0, 8).map(x => `<div class="msgag ${x.A === a && !x.Lu ? "nl" : ""}"><div class="note">${court(x.Date)} · ${x.De === a ? "à " + sAg(x.A) : "de " + sAg(x.De)} · ${lienJ(x.Cle_jeune)}</div>${m ? "" : esc(x.Texte || "")}${x.A === a && !x.Lu && moi ? ` <button class="lien" data-s-lu="${x.id}">marquer lu</button>` : ""}</div>`).join("") || '<span class="vide">Aucune</span>'}</div>` : ""}
+    <div class="carte"><h3>Ses jeunes</h3>${js.map(({ j, d }) => { const n = d ? sJours(d) : null; return `<div class="ligj clic" data-jeune="${esc(j.cle)}"><span>${esc(nomJeune(j.der))}</span><span class="note">${esc(j.der.EPLE_Nom_Texte || "")}</span><span class="n">${n === null || n > S_SEUIL ? `<span class="tag t-retard">${n === null ? "—" : n + " j"}</span>` : n + " j"}</span></div>`; }).join("") || '<span class="vide">Aucun</span>'}</div>
     <div class="carte"><h3>Activité par mois</h3>${ms.map(k => { const t = Object.values(mois[k]).reduce((s, n) => s + n, 0); return `<div class="moisag"><span>${nomMois(k)}</span><span class="pile">${Object.entries(mois[k]).map(([c, n]) => `<i style="width:${n / mx * 100}%;background:${COUL[c]}" title="${esc(c === "hors" ? "Sans jeune" : S_CATLIB[c])} : ${n}"></i>`).join("")}</span><span class="n">${t}</span></div>`; }).join("") || '<span class="vide">—</span>'}
       <p class="note" style="margin:8px 0 0">${Object.entries(COUL).map(([c, k]) => `<span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${k}"></span> ${c === "hors" ? "Sans jeune" : esc(S_CATLIB[c])}`).join(" &nbsp; ")}</p></div>
     ${pass.length ? `<div class="carte"><h3>Passations</h3>${pass.slice(0, 12).map(p => `<div class="ref"><b>${p.De === a ? "Donnée à " + sAg(p.A) : "Reçue de " + sAg(p.De)}</b><span>${court(p.Date)} · ${lienJ(p.Cle_jeune)}</span></div>`).join("")}</div>` : ""}

@@ -207,7 +207,7 @@ const PARENT = { fiche: "fiches", participant: "participants", jeune: "tous", ag
 const espaceDe = v => VUE_ESP[v] || "mlds";
 // espace MLDS : les pages du quotidien, puis le pilotage regroupé dans un menu ; ["menu", libellé, [onglets]]
 const ONGLETS_NAV = esp => esp === "mlds" ? [
-    ["fiches", "Fiches MLDS"], ...(SUIVI_OK() ? [["suivi", "Suivi des jeunes"], ["saisie", "Saisie"], ["agents", "Agents" + (!MOI.lecture && sNonLus(moiAgent()) ? ` <span class="badge">${sNonLus(moiAgent())}</span>` : "")]] : []),
+    ["fiches", "Fiches"], ...(SUIVI_OK() ? [["suivi", MOI.lecture ? "Suivi des jeunes" : "Mon suivi"], ["saisie", "Saisie"], ["agents", "Agents" + (!MOI.lecture && sNonLus(moiAgent()) ? ` <span class="badge">${sNonLus(moiAgent())}</span>` : "")]] : []),
     ["menu", "Piloter", [...(SUIVI_OK() ? [["comptage", "Traces et motifs"]] : []), ["tableaux", "Tableaux de bord"], ["synthese", "Synthèse des accompagnements"],
     ["dgesco", "Enquête DGESCO"], ["of", "Enquête OF"]]], ["sep"], ...(MOI.admin || !MOI.lecture ? [["import", "Import CSV"]] : [])]
   : esp === "fse" ? [["participants", "Participants FSE"], ["dossiers", "Pièces justificatives"], ["indicateurs", "Indicateurs FSE"],
@@ -307,6 +307,7 @@ function vueFiches() {
     <label><input type="checkbox" id="f-of" ${F.of ? "checked" : ""}> OF</label>
     ${MOI.espaces.tous && PRESENT.has("Participants_FSE") ? `<label>FSE <select id="f-fse">${opt("", "Tous", F.fse)}${opt("oui", "Aussi suivis en FSE", F.fse)}${opt("non", "MLDS seulement", F.fse)}</select></label>` : ""}
     <button class="btn sec" data-export-liste>⬇ CSV</button>
+    ${SUIVI_OK() && !MOI.lecture ? '<button class="lien" data-nav="suivi" style="margin-left:auto">Mes jeunes dans Mon suivi ›</button>' : ""}
   </div>
   <div class="carte defile" style="padding:0;max-height:70vh"><table class="t">
     <thead><tr><th>Jeune</th><th>Né(e) le</th><th>Établissement</th><th>Niveau</th><th>Dernier entretien</th><th>Accompagnement</th><th>Statut DGESCO</th><th>Étapes</th></tr></thead>
@@ -317,9 +318,17 @@ function vueFiches() {
         <td>${esc(f.Niveau || "")}</td><td>${fmt(f.Date_entretien)}${f.Type_entretien ? `<br><span class="note">${esc(f.Type_entretien.replace("Entretien de ", ""))}</span>` : ""}</td>
         <td>${esc(f.Accompagnement_Academique || f.Accompagnement_Reprepa_Exam || "") || '<span class="vide">—</span>'}</td>
         <td>${badgeStatut(f.Statut_DGESCO)}</td>
-        <td><span class="etapes"><i class="${f.Date_entretien ? "ok" : "afaire"}">1</i><i class="${etape2(f) ? "ok" : "afaire"}">2</i><i class="${!etape2(f) ? "na" : etape3(f) ? "ok" : "afaire"}">3</i></span></td></tr>`; }).join("")
+        <td>${etapesTexte(f)}</td></tr>`; }).join("")
       || '<tr><td colspan="8" class="vide">Aucune fiche ne correspond.</td></tr>'}</tbody></table></div>
   <p class="note">${sel.length} jeune(s)${sel.length > MAX ? ` — ${MAX} premiers affichés, affinez la recherche` : ""}. Un jeune = nom + prénom + date de naissance (règle du document) : ses entretiens successifs et ses établissements sont regroupés dans sa fiche.</p>`;
+}
+
+// où en est la fiche, en toutes lettres : « 2/3 · situation finale » (ce qui reste à faire), « ✓ complète »
+function etapesTexte(f) {
+  const n = (f.Date_entretien ? 1 : 0) + (etape2(f) ? 1 : 0) + (etape2(f) && etape3(f) ? 1 : 0);
+  if (n === 3) return '<span class="etape-t et-ok">✓ complète</span>';
+  const reste = !f.Date_entretien ? "entretien" : !etape2(f) ? "accompagnement" : "situation finale";
+  return `<span class="etape-t et-afaire" title="Reste à renseigner : ${reste}">${n}/3 · ${reste}</span>`;
 }
 
 /* ====================================================================== 2. fiche */
@@ -420,9 +429,14 @@ function vueFiche() {
   const base = j ? j.der : f;
   const a = age(base.Date_naissance);
   const ini = initiales(base);
-  const ongl = [["entretien", "① Entretien EDS/EDP"], ["accompagnement", "② Accompagnement"], ["finale", "③ Situation finale"],
-    ["of", "Parcours OF"], ...(PRESENT.has("Scolarite") ? [["scolarite", "Scolarité N / N-1 / N-2"]] : []), ...(PRESENT.has("Suivi_contacts") ? [["suivi", "Suivi (contacts)"]] : [])];
-  if (SUIVI_OK() && j) { ongl.unshift(["fil", "🧵 Fil du suivi"]); const k = ongl.findIndex(o => o[0] === "suivi"); if (k >= 0) ongl.splice(k, 1); }   // le journal reprend le suivi des contacts
+  // trois onglets : le fil, les entretiens (choix de l'entretien et ses étapes ①②③, noms du document de référence), le parcours (OF, scolarité)
+  const sousEnt = [["entretien", "① Entretien EDS/EDP"], ["accompagnement", "② Accompagnement"], ["finale", "③ Situation finale"]];
+  const sousPar = [["of", "Parcours OF"], ...(PRESENT.has("Scolarite") ? [["scolarite", "Scolarité N / N-1 / N-2"]] : []),
+    ...(PRESENT.has("Suivi_contacts") && !SUIVI_OK() ? [["suivi", "Suivi (contacts)"]] : [])];   // avec le journal, le suivi des contacts est dans le fil
+  const dans = (xs, o) => xs.some(x => x[0] === o);
+  const ongl = [...(SUIVI_OK() && j ? [["fil", "Fil du suivi", "fil"]] : []), ["ent", "Entretiens", dans(sousEnt, ONGLET) ? ONGLET : "entretien"], ["par", "Parcours", dans(sousPar, ONGLET) ? ONGLET : "of"]];
+  const grp = dans(sousEnt, ONGLET) ? "ent" : dans(sousPar, ONGLET) ? "par" : "fil";
+  const sous = (xs) => xs.length > 1 ? `<div class="sous-onglets" role="group">${xs.map(([k, l]) => `<button class="pilule ${ONGLET === k ? "on" : ""}" aria-pressed="${ONGLET === k}" data-onglet="${k}">${l}</button>`).join("")}</div>` : "";
   const ro = MOI.lecture;
   let corps;
   if (["entretien", "accompagnement", "finale"].includes(ONGLET)) corps = ongletForm(f, ONGLET, ro, nouvelle);
@@ -437,10 +451,9 @@ function vueFiche() {
     <div class="meta">${[a !== null ? a + " ans" : "", base.INE ? "INE " + base.INE : "", IX.bef.get(base.BEF) ? "BEF " + IX.bef.get(base.BEF).Nom : "",
       j ? j.fiches.length + " entretien(s)" : "", ].filter(Boolean).map(esc).join(" · ")}${j && SUIVI_OK() && referentDe(j) ? " · référent : " + sAg(referentDe(j)) : ""}</div>${j && SUIVI_OK() ? chipsMotifs(j) : ""}</div>
     <div class="act">${j && SUIVI_OK() && !MOI.lecture ? boutonsSuivi(j) : '<button class="btn sec" onclick="print()">Imprimer</button>'}</div></div>
-  ${j ? `<div class="pilules"><span class="note">Entretiens :</span>${j.fiches.map(x => `<button class="pilule ${!nouvelle && x.id === f.id ? "on" : ""}" data-choisir-fiche="${x.id}">${fmt(x.Date_entretien) || "sans date"}${x.Type_entretien ? " · " + esc(x.Type_entretien.replace("Entretien de ", "")) : ""}</button>`).join("")}
-    ${ro ? "" : `<button class="pilule ${nouvelle ? "on" : ""}" data-nouvel-entretien>+ nouvel entretien</button>`}</div>` : ""}
-  <div class="onglets">${ongl.map(([k, l]) => `<button data-onglet="${k}" class="${ONGLET === k ? "on" : ""}">${l}</button>`).join("")}</div>
-  <div class="carte cadre-onglet">${corps}</div>${listesSaisie()}`;
+  <div class="onglets">${ongl.map(([g, l, k]) => `<button data-onglet="${k}" class="${grp === g ? "on" : ""}"${grp === g ? ' aria-current="true"' : ""}>${l}</button>`).join("")}</div>
+  <div class="carte cadre-onglet">${grp === "ent" ? `${j ? `<div class="pilules choix-ent"><span class="note">Entretien :</span>${j.fiches.map(x => `<button class="pilule ${!nouvelle && x.id === f.id ? "on" : ""}" aria-pressed="${!nouvelle && x.id === f.id}" data-choisir-fiche="${x.id}">${fmt(x.Date_entretien) || "sans date"}${x.Type_entretien ? " · " + esc(x.Type_entretien.replace("Entretien de ", "")) : ""}</button>`).join("")}
+    ${ro ? "" : `<button class="pilule ${nouvelle ? "on" : ""}" data-nouvel-entretien>+ nouvel entretien</button>`}</div>` : ""}${sous(sousEnt)}` : grp === "par" ? sous(sousPar) : ""}${corps}</div>${listesSaisie()}`;
 }
 function ficheVierge(j) {
   const f = { id: 0, Annee_scolaire: anneeScolaire(auj()), Date_entretien: auj(), BEF: MOI.bef || 0 };
