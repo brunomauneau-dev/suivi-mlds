@@ -155,7 +155,7 @@ function ongletFil(j) {
   const qui = compterPar(jr, e => ll(e.Qui)), mx = qui.length ? qui[0][1] : 1;
   const filtres = [["tout", "Tout"], ["trace", "Traces"], ["ent", "Entretiens"], ["act", "Actions"], ["of", "OF"], ["dispo", "Hors établissement"], ["msg", "Transmissions"], ["scol", "Scolarité"]];
   return `<div class="grille"><div>
-    <div class="bar">${filtres.map(([k, l]) => `<button class="pilule ${S_FILTRE === k ? "on" : ""}" aria-pressed="${S_FILTRE === k}" data-s-filtre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${tout.length} éléments, du plus récent au plus ancien</span></div>
+    <div class="bar defile-x">${filtres.map(([k, l]) => `<button class="pilule ${S_FILTRE === k ? "on" : ""}" aria-pressed="${S_FILTRE === k}" data-s-filtre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${tout.length} éléments, du plus récent au plus ancien</span></div>
     ${m ? '<p class="avert">Lecture : commentaires, détails d\'entretien et motifs sensibles masqués.</p>' : ""}
     <div class="fil">${fil}</div>
     <p class="note" style="margin-top:12px">Le fil reprend le journal, les entretiens EDS/EDP, la scolarité et le parcours OF. Le détail de la scolarité est dans l'onglet « Parcours ».</p></div>

@@ -289,14 +289,17 @@ function vueFiches() {
   const annees = [...new Set(T.Saisie.map(f => f.Annee_scolaire).filter(Boolean))].sort().reverse();
   const befs = [...new Set(T.Saisie.map(f => f.BEF).filter(Boolean))].map(b => IX.bef.get(b)).filter(Boolean).sort((a, b) => a.Nom.localeCompare(b.Nom));
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${String(cur) === String(v) ? "selected" : ""}>${esc(l)}</option>`;
-  return `<div class="tuiles">
-    <div class="tuile clic" data-filtre-etape=""><b>${JEUNES.length}</b><span>jeunes (fiches regroupées)</span></div>
-    <div class="tuile"><b>${ent}</b><span>entretiens ${annee}</span></div>
-    <div class="tuile alerte clic" data-filtre-etape="acc"><b>${accA}</b><span>accompagnement à renseigner</span></div>
-    <div class="tuile alerte clic" data-filtre-etape="fin"><b>${finA}</b><span>situation finale à renseigner</span></div>
-    <div class="tuile clic" data-filtre-of="1"><b>${JEUNES.filter(j => j.of).length}</b><span>jeunes OF (16-18 ans)</span></div>
-    <div class="tuile"><b>${JEUNES.filter(j => j.etabs > 1).length}</b><span>plusieurs établissements</span></div>
-    ${MOI.espaces.tous && PRESENT.has("Participants_FSE") ? `<div class="tuile fse clic" data-filtre-fse="oui"><b>${JEUNES.filter(j => j.fse).length}</b><span>aussi suivis en FSE</span></div>` : ""}</div>
+  // tuiles : celles qui filtrent sont des boutons, l'active est marquée ; une tuile à zéro n'est pas affichée (sauf la première)
+  const aucun = !F.etape && !F.of && !F.fse;
+  const TU = [[JEUNES.length, "jeunes (fiches regroupées)", 'data-filtre-etape=""', aucun, ""], [ent, "entretiens " + annee, "", false, ""],
+    [accA, "accompagnement à renseigner", 'data-filtre-etape="acc"', F.etape === "acc", "alerte"], [finA, "situation finale à renseigner", 'data-filtre-etape="fin"', F.etape === "fin", "alerte"],
+    [JEUNES.filter(j => j.of).length, "jeunes OF (16-18 ans)", 'data-filtre-of="1"', F.of, ""], [JEUNES.filter(j => j.etabs > 1).length, "plusieurs établissements", "", false, ""],
+    ...(MOI.espaces.tous && PRESENT.has("Participants_FSE") ? [[JEUNES.filter(j => j.fse).length, "aussi suivis en FSE", 'data-filtre-fse="oui"', F.fse === "oui", "fse"]] : [])];
+  const actifT = TU.find((t, i) => i && t[3]);
+  return `<div class="tuiles">${TU.filter((t, i) => !i || t[0]).map(([n, l, filtre, on, c]) => filtre
+      ? `<button type="button" class="tuile clic ${c} ${on ? "on" : ""}" aria-pressed="${on}" ${filtre}><b>${n}</b><span>${l}</span></button>`
+      : `<div class="tuile ${c}"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+  <p class="note tuile-aide">${actifT ? `Liste filtrée : <b>${actifT[1]}</b> · <button class="lien" data-filtre-etape="">tout afficher</button>` : "Cliquez sur une tuile pour filtrer la liste ; un second clic retire le filtre."}</p>
   <div class="bar">
     ${MOI.lecture ? "" : '<button class="btn" data-nouvelle-fiche>+ Nouvelle fiche EDS/EDP</button>'}
     <input id="f-q" placeholder="Nom, INE, établissement, commune…" value="${esc(F.q)}" style="width:250px">
@@ -760,9 +763,10 @@ document.addEventListener("click", async e => {
   if (d.modifScol) return ouvrirScol(Number(d.modifScol));
   if ("ajoutSuivi" in d) return ouvrirSuivi();
   if ("ajoutOf" in d) return ouvrirOF();
-  if (d.filtreEtape !== undefined) { F.etape = d.filtreEtape; F.of = false; return rendre(); }
-  if (d.filtreOf) { F.of = true; F.etape = ""; return rendre(); }
-  if (d.filtreFse) { F.fse = d.filtreFse; F.etape = ""; return rendre(); }
+  // tuiles-filtres : un seul filtre de tuile à la fois, un second clic le retire
+  if (d.filtreEtape !== undefined) { F.etape = F.etape === d.filtreEtape ? "" : d.filtreEtape; F.of = false; F.fse = ""; return rendre(); }
+  if (d.filtreOf) { F.of = !F.of; F.etape = ""; F.fse = ""; return rendre(); }
+  if (d.filtreFse) { F.fse = F.fse === d.filtreFse ? "" : d.filtreFse; F.etape = ""; F.of = false; return rendre(); }
   if ("exportListe" in d) return exporterCSV("fiches.csv", [["Nom", "Prénom", "Né(e) le", "BEF", "Établissement", "Niveau", "Dernier entretien", "Accompagnement", "Statut DGESCO", "OF", "Aussi suivi en FSE"],
     ...jeunesFiltres().map(j => { const f = j.der; return [f.Nom, f.Prenom, fmt(f.Date_naissance), f.BEF_Nom, f.EPLE_Nom_Texte, f.Niveau, fmt(f.Date_entretien), f.Accompagnement_Academique || f.Accompagnement_Reprepa_Exam, (STATUT_LIB[f.Statut_DGESCO] || ["En attente"])[0], j.of ? "oui" : "", j.fse ? "oui" : ""]; })]);
   if ("ajoutDem" in d) return ouvrirDemission();

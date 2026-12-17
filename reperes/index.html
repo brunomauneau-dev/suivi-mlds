@@ -12,9 +12,9 @@
 <script src="modules/dgesco.js?v=3" defer></script>
 <script src="modules/of.js?v=3" defer></script>
 <script src="modules/import.js?v=3" defer></script>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 <script src="espaces.js?v=3" defer></script>
-<script src="suivi.js?v=8" defer></script>
+<script src="suivi.js?v=9" defer></script>
 <style>
 :root{--bleu:#16537F;--bleu2:#2a78d6;--nuit:#0f3f62;--fond:#f4f3ef;--carte:#fff;--trait:#e1e0d9;--gris:#5f5e5a;--texte:#1b1b1a;
  --vert:#1d7a46;--vertf:#d6efdf;--orange:#b5650d;--orangef:#fde9cf;--rouge:#b3261e;--rougef:#fde8e7;--violet:#6b46c1;--violetf:#efe8fb;--bleuf:#e8f0fa;--champ:#fff;--calc:#f2f7fc;
@@ -46,6 +46,9 @@ textarea{width:100%;min-height:52px;resize:vertical}
 .tuile{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:9px 13px;cursor:default}
 .tuile b{display:block;font-size:22px}.tuile span{color:var(--gris);font-size:12px}.tuile.alerte{border-left:4px solid var(--orange)}
 .tuile.clic{cursor:pointer}.tuile.clic:hover{border-color:var(--bleu2)}
+button.tuile{font:inherit;color:inherit;text-align:left}
+.tuile.on{border-color:var(--bleu);box-shadow:inset 0 0 0 1px var(--bleu);background:var(--bleuf)}
+.tuile-aide{margin:-4px 0 10px}
 .carte{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:13px;margin-bottom:12px}
 .carte h3{margin:0 0 10px;font-size:14px;color:var(--bleu);display:flex;justify-content:space-between;align-items:center;gap:8px}
 .carte h3 small{font-weight:400;color:var(--gris)}
@@ -173,6 +176,14 @@ table.t td.n,table.t th.n{text-align:right}table.t td.c,table.t th.c{text-align:
 .mhist{font-size:12px;padding:6px 0;border-bottom:1px solid var(--trait);display:flex;justify-content:space-between;gap:8px}.mhist:last-child{border:0}.mhist span{color:var(--gris)}
 .dist{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:12px;font-weight:700;color:#fff}.dist div{display:flex;align-items:center;justify-content:center}
 @media print{.btn-trace,.sous-onglets,.choix-ent{display:none!important}}
+/* petit écran : en-tête sur une ligne, rangées de pilules qui défilent sur le côté */
+@media (max-width:600px){
+  header{gap:8px;padding:8px 12px;flex-wrap:nowrap}header .region,header .moi{display:none}
+  .btn-trace{max-width:42vw}
+  .sous-onglets,.choix-ent,.defile-x{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+  .sous-onglets>*,.choix-ent>*,.defile-x>*{flex:none}
+  .tete .act{width:100%}
+}
 /* deuxième chantier : sous-onglets, étapes en toutes lettres, groupes du suivi */
 .sous-onglets,.choix-ent{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
 .choix-ent{padding-bottom:10px;border-bottom:1px solid var(--trait)}
@@ -196,7 +207,7 @@ nav .menu-l{left:0;right:auto}
 </style>
 </head>
 <body>
-<header><b>REPÈRES · Nouvelle-Aquitaine</b><div class="espaces" id="espaces"></div><button class="btn-trace" id="btn-trace" hidden>+ Trace</button><span class="moi" id="moi"></span></header>
+<header><b>REPÈRES<span class="region"> · Nouvelle-Aquitaine</span></b><div class="espaces" id="espaces"></div><button class="btn-trace" id="btn-trace" hidden>+ Trace</button><span class="moi" id="moi"></span></header>
 <nav id="nav"></nav>
 <div id="bandeau"></div>
 <main id="vue"><p class="vide">Chargement…</p></main>
