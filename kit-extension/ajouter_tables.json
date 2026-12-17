@@ -685,6 +685,32 @@
      "formula": "a = Autorisations_BEF.lookupOne(Courriel=$Agent)\nreturn a.BEF_Texte if a else ''"
     }
    ]
+  ],
+  [
+   "AddTable",
+   "Reglages",
+   [
+    {
+     "id": "Cle",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Clé (écrite par le widget)"
+    },
+    {
+     "id": "Valeur",
+     "type": "Text",
+     "isFormula": false,
+     "formula": ""
+    },
+    {
+     "id": "Libelle",
+     "type": "Text",
+     "isFormula": false,
+     "formula": "",
+     "label": "Libellé"
+    }
+   ]
   ]
  ],
  "2_scolarite": [

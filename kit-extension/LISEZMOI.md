@@ -20,8 +20,8 @@ Sans le kit, on retrouve donc les fiches, tableaux de bord, enquêtes, parcours 
 
 | Module | Tables ajoutées | Ce que ça ouvre dans le widget |
 |---|---|---|
-| 1 · suivi détaillé | `Journal`, `Referents`, `Passations`, `Motifs_jeune`, `Suivi_jeune`, `Dispositifs_hors`, `Transmissions`, `Activites_agent` | Fil du suivi, traces, motifs d'accompagnement, prochaine étape, PAFI comme jalon, dispositifs hors établissement, fiches agents, transmissions, comptages |
-| 2 · scolarité (facultatif) | `Scolarite` | Onglet « Scolarité N / N-1 / N-2 » avec frise |
+| 1 · suivi détaillé | `Journal`, `Referents`, `Passations`, `Motifs_jeune`, `Suivi_jeune`, `Dispositifs_hors`, `Transmissions`, `Activites_agent`, `Reglages` | Fil du suivi, traces, motifs d'accompagnement, prochaine étape, PAFI comme jalon, dispositifs hors établissement, fiches agents, transmissions, comptages ; `Reglages` permet de régler le seuil d'alerte « sans nouvelles » (28 jours par défaut) |
+| 2 · scolarité (facultatif) | `Scolarite` | Scolarité N / N-1 / N-2 avec frise, dans l'onglet « Parcours » de la fiche |
 
 Chaque table rattachée à un jeune porte, comme la table `Parcours_OF`, les colonnes calculées
 `BEF_Nom`, `Dept_Nom`, `EPLE_Nom_Texte`, `Rattachement_Nom`, `Accepte_BEF2` (lues sur `$Fiche`).

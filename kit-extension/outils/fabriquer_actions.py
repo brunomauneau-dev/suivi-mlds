@@ -52,6 +52,8 @@ SUIVI = {
     "Activites_agent": [col("Agent"), col("Date", "Date"), col("Type"), col("Duree"), col("Jeunes", "ChoiceList"), col("Texte"),
         dict(id="BEF_Agent", type="Text", isFormula=True,
              formula="a = Autorisations_BEF.lookupOne(Courriel=$Agent)\nreturn a.BEF_Texte if a else ''")],
+    # réglages communs du suivi (une ligne par réglage), modifiables depuis la page Administration du widget
+    "Reglages": [col("Cle", label="Clé (écrite par le widget)"), col("Valeur"), col("Libelle", label="Libellé")],
 }
 
 # module 2 (facultatif) : historique de scolarité N / N-1 / N-2

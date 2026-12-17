@@ -65,9 +65,33 @@ Le widget s'adapte à ce que contient le document, sans rien changer quand toute
   On note des faits, jamais le contenu d'un soin. Les motifs ne figurent pas dans le document de référence (ajout facultatif).
   - Le motif « Santé psychique » est **retiré** ; ne pas le réintroduire (même choix que l'ancien widget, commit 7ae5265).
   - Le type de dispositif « Structure de soin (CMP, CMPP, hôpital de jour) » est **conservé**.
-- Le « suivi des contacts » est fusionné dans le fil du suivi ; l'historique de scolarité reste un onglet.
-- Formulaires de saisie : 1 fiche élève (existante), 2 dispositifs hors établissement, 3 à compléter.
+- Le « suivi des contacts » est fusionné dans le fil du suivi ; l'historique de scolarité est dans l'onglet « Parcours ».
+- Formulaires de saisie : 1 fiche élève (existante), 2 dispositifs hors établissement (pas de carte vide « à compléter »).
 - Fiches jeunes et fiches agents communiquent : transmissions entre agents, activités d'un agent rattachées à des jeunes.
+
+## Ergonomie (revue de décembre 2026, choix validés)
+
+- **Navigation** : pages du quotidien (Fiches, Mon suivi, Saisie, Agents), puis menu « Piloter » (Traces et motifs, Tableaux de bord,
+  Synthèse, Enquête DGESCO, Enquête OF). Pas d'emoji dans la navigation (sauf 🔒 Démissions). Pour les rôles en lecture,
+  « Mon suivi » s'appelle « Suivi des jeunes ».
+- **Un seul « + Trace »** : le bouton jaune de l'en-tête ; sur une fiche il porte le nom du jeune et le reprend. Pas de second
+  bouton dans les pages ; sur les lignes de Mon suivi, « + trace » n'apparaît qu'au survol.
+- **Fenêtre « + Trace »** : actions et interlocuteurs courants d'abord (`S_QUOI_FREQ`, `S_QUI_FREQ`), le reste dépliable.
+  Ces listes sont **fixes** : jamais calculées sur l'usage d'un agent. Enregistrer reste visible en bas.
+- **Fiche** : trois onglets, Fil du suivi · Entretiens (choix de l'entretien et étapes ①②③, noms et ordre du document de
+  référence) · Parcours (OF, scolarité). En-tête : « Formaliser un PAFI », « Motifs », puis « Autres actions ».
+- **Listes** : « Fiches » (administratif) et « Mon suivi » (quotidien) restent distinctes, reliées par un lien ; pas de fusion
+  sans en parler à l'auteur du document de référence. Étapes en toutes lettres (« 2/3 · situation finale »).
+  Tuiles-filtres : l'active est marquée, un second clic retire le filtre, tuiles à zéro masquées.
+- **Mon suivi** : groupes « Sans nouvelles depuis plus de 4 semaines », « Prochaine étape dépassée », « À jour ».
+  On parle toujours du jeune, jamais de l'agent ; aucun compteur par agent.
+- **Couleurs** : rouge = alerte (retard, dépassée, abandon), orange = à faire, vert = fait, bleu = action. Une catégorie
+  (OF, statut) n'est pas une alerte. Agents en bleu souligné. Texte de 14 px minimum. Les badges du statut DGESCO
+  gardent leurs couleurs (catégories du document de référence).
+- **Accessibilité** : état des pastilles annoncé (`aria-pressed`), focus visible, un mot ou un symbole en plus de la couleur.
+- **Petit écran** : en-tête sur une ligne, rangées de pilules qui défilent sur le côté (`.defile-x`).
+- **Seuil « sans nouvelles »** : 28 jours par défaut (`S_SEUIL_DEF`), réglable dans Administration si la table facultative
+  `Reglages` (kit, module 1) existe ; une ligne `Cle = seuil_sans_nouvelles_jours`, entre 7 et 120 jours.
 
 ## Pistes ouvertes
 

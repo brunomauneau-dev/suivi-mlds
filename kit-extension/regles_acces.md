@@ -26,6 +26,7 @@ Les noms exacts (attribut, colonnes de rôle, BEF secondaire) sont **à aligner 
 | `Activites_agent` | ajout et modification si `rec.Agent == user.Email` ; lecture par les CMLDS et DCIO si `rec.BEF_Agent == user.UserBEF.BEF_Texte` | l'activité appartient à l'agent qui la déclare |
 | `Passations`, `Referents` | modification réservée aux CMLDS et DCIO du périmètre | le changement de référent engage le BEF |
 | `Journal` | suppression réservée à l'auteur (`rec.Agent == user.Email`) et au propriétaire | une trace ne disparaît pas par erreur |
+| `Reglages` | lecture par tous ; ajout et modification réservés au propriétaire et au rôle Gestionnaire ; pas de suppression | réglage commun à tous les agents, sans donnée personnelle |
 
 Colonnes : `Journal.Texte`, `Passations.Ou`, `Passations.En_cours`, `Passations.Contacts` et `Transmissions.Texte` sont du texte libre.
 On peut, comme pour `Suivi_eleve` dans le document de référence, les fermer en lecture aux Chefs d'établissement et RDS.

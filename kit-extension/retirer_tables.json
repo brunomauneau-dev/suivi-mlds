@@ -32,6 +32,10 @@
   [
    "RemoveTable",
    "Activites_agent"
+  ],
+  [
+   "RemoveTable",
+   "Reglages"
   ]
  ],
  "2_scolarite": [

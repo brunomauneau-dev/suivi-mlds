@@ -129,7 +129,7 @@ function badgeStatut(st) { if (!st) return '<span class="tag t-gris">En attente<
 /* ====================================================================== chargement */
 const TABLES = ["Saisie", "EPLE", "BEF", "Departements", "Filieres", "Niveau", "Parcours_OF", "Scolarite", "Suivi_contacts", "Demissions", "Autorisations_BEF", "Titulaires_demissions", "Participants_FSE", "Operations_FSE",
   "Journal", "Referents", "Passations", "Motifs_jeune", "Suivi_jeune", "Dispositifs_hors", "Activites_agent", "Transmissions",   // suivi détaillé (suivi.js) : absent du document, il n'apparaît pas
-  "Tous_EPLE"];   // document de référence : ses autorisations désignent les établissements dans Tous_EPLE
+  "Tous_EPLE", "Reglages"];   // document de référence : ses autorisations désignent les établissements dans Tous_EPLE
 let PRESENT = new Set();   // tables effectivement présentes (et lisibles) dans le document ouvert
 // clé « jeune » quand le document n'a pas de colonne Cle_jeune (document de référence) : même règle, calculée ici
 const cleCalculee = f => (!f.Nom && !f.Prenom) ? (f.INE ? "ine|" + norm(f.INE) : "f" + f.id) : "nom|" + [norm(f.Nom), norm(f.Prenom), f.Date_naissance || ""].join("|");
@@ -705,6 +705,10 @@ function vueAdmin() {
     <div class="defile" style="max-height:60vh"><table class="t"><thead><tr><th>Courriel</th><th>Rôle</th><th>Périmètre</th>${nomi ? "<th>Accès nominatif</th>" : ""}${espa ? "<th>Espaces</th>" : ""}</tr></thead><tbody>
     ${A.map(a => `<tr><td>${esc(a.Courriel || "")}</td><td><span class="tag ${["CMLDS", "DCIO", "IEN-IO", "Psy-EN", "RDS", "Chef d'établissement"].includes(a.Role) ? "t-hors" : "t-gris"}">${esc(a.Role || "aucun")}</span></td>
       <td>${esc(perim(a))}</td>${nomi ? `<td>${a.Acces_nominatif ? "oui" : '<span class="msg">non</span>'}</td>` : ""}${espa ? `<td>${esc(espacesDe(a))}</td>` : ""}</tr>`).join("")}</tbody></table></div></div>
+  ${!SUIVI_OK() ? "" : `<div class="carte"><h3>Réglages du suivi</h3>${PRESENT.has("Reglages")
+    ? `<div class="bar"><label>Alerte « sans nouvelles » au-delà de <input type="number" id="reg-seuil" min="7" max="120" step="1" value="${sSeuil()}" style="width:80px"> jours</label>
+      <button class="btn" id="reg-seuil-ok">Enregistrer</button><span class="note">Entre 7 et 120 jours ; ${S_SEUIL_DEF} par défaut. Vaut pour tous les agents.</span></div>`
+    : `<p class="note">L'alerte « sans nouvelles » de Mon suivi se déclenche au-delà de ${S_SEUIL_DEF} jours. Pour la régler, ajoutez la table <b>Reglages</b> (kit d'extension, module 1).</p>`}</div>`}
   ${!PRESENT.has("Demissions") ? "" : `<div class="carte"><h3>Onglet Démissions</h3><p>Le titulaire est l'adresse inscrite dans la table <b>Titulaires_demissions</b>, modifiable par le propriétaire du document seulement (page 🔒 « Titulaire des démissions »).</p></div>`}`;
 }
 function espacesDe(a) {
@@ -746,7 +750,7 @@ function preparerAutorisations(txt) {
 
 /* ====================================================================== événements */
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-nav],[data-jeune],[data-retour],[data-onglet],[data-choisir-fiche],[data-nouvel-entretien],[data-nouvelle-fiche],[data-enregistrer],[data-ajout-scol],[data-modif-scol],[data-ajout-suivi],[data-ajout-of],[data-filtre-etape],[data-filtre-of],[data-filtre-fse],[data-export-liste],[data-espace],[data-voir-jeune],[data-ajout-dem],[data-creer-fiche],[data-ouvrir-fiche],[data-fd-etat],[data-export-dem],#kit-verif,#kit-appliquer");
+  const t = e.target.closest("[data-nav],[data-jeune],[data-retour],[data-onglet],[data-choisir-fiche],[data-nouvel-entretien],[data-nouvelle-fiche],[data-enregistrer],[data-ajout-scol],[data-modif-scol],[data-ajout-suivi],[data-ajout-of],[data-filtre-etape],[data-filtre-of],[data-filtre-fse],[data-export-liste],[data-espace],[data-voir-jeune],[data-ajout-dem],[data-creer-fiche],[data-ouvrir-fiche],[data-fd-etat],[data-export-dem],#kit-verif,#kit-appliquer,#reg-seuil-ok");
   if (!t || t.closest(".module")) return;
   const d = t.dataset;
   if (d.espace) return aller(ONGLETS_NAV(d.espace).find(x => x[0] !== "sep" && x[0] !== "menu")[0]);
@@ -775,6 +779,11 @@ document.addEventListener("click", async e => {
   if (d.fdEtat !== undefined) { FD.etat = d.fdEtat; return rendre(); }
   if ("exportDem" in d) return exporterCSV("demissions.csv", [["Nom", "Prénom", "Né(e) le", "INE", "Établissement", "Niveau", "Date de démission", "Motif", "Pointée", "Pointée le", "Suite"],
     ...(T.Demissions || []).map(x => [x.Nom, x.Prenom, fmt(x.Date_naissance), x.INE, (IX.eple.get(x.EPLE) || {}).Nom, x.Niveau, fmt(x.Date_demission), x.Motif, x.Pointe ? "oui" : "non", fmt(x.Date_pointage), x.Suite])]);
+  if (t.id === "reg-seuil-ok") { const n = parseInt(document.getElementById("reg-seuil").value, 10);
+    if (!(n >= 7 && n <= 120)) return toast("Choisissez un nombre de jours entre 7 et 120");
+    const r = (T.Reglages || []).find(x => x.Cle === S_SEUIL_CLE);
+    return ecrire([r ? ["UpdateRecord", "Reglages", r.id, { Valeur: String(n) }]
+      : ["AddRecord", "Reglages", null, { Cle: S_SEUIL_CLE, Valeur: String(n), Libelle: "Alerte « sans nouvelles » de Mon suivi (jours)" }]], "Seuil enregistré : " + n + " jours").then(() => rendre()); }
   if (t.id === "kit-verif") { const p = preparerAutorisations(K.texte); const nv = p.lignes.filter(l => !l.existant).length;
     K.bilan = `${p.lignes.length} ligne(s) valable(s) : ${nv} nouvelle(s) personne(s), ${p.lignes.length - nv} mise(s) à jour.` + (p.erreurs.length ? `\n\n❌ ${p.erreurs.length} erreur(s) à corriger :\n` + p.erreurs.slice(0, 40).join("\n") : "\n\n✅ Aucune erreur : vous pouvez appliquer.");
     K.pret = p.erreurs.length ? null : p; return rendre(); }
