@@ -205,27 +205,33 @@ const VUE_ESP = { fiches: "mlds", fiche: "mlds", suivi: "mlds", saisie: "mlds", 
   tous: "tous", jeune: "tous", ensemble: "tous", demissions: "tous", admin: "tous" };
 const PARENT = { fiche: "fiches", participant: "participants", jeune: "tous", agent: "agents" };
 const espaceDe = v => VUE_ESP[v] || "mlds";
+// espace MLDS : les pages du quotidien, puis le pilotage regroupé dans un menu ; ["menu", libellé, [onglets]]
 const ONGLETS_NAV = esp => esp === "mlds" ? [
-    ["fiches", "✍️ Fiches MLDS"], ...(SUIVI_OK() ? [["suivi", "🧵 Suivi des jeunes"], ["saisie", "📝 Saisie"], ["agents", "👥 Agents" + (!MOI.lecture && sNonLus(moiAgent()) ? ` <span class="badge">${sNonLus(moiAgent())}</span>` : "")], ["comptage", "📊 Traces et motifs"]] : []), ["tableaux", "📊 Tableaux de bord"], ["synthese", "📊 Synthèse des accompagnements"],
-    ["dgesco", "🕵️ Enquête DGESCO"], ["of", "🕵️ Enquête OF"], ["sep"], ...(MOI.admin || !MOI.lecture ? [["import", "🛠️ Import CSV"]] : [])]
-  : esp === "fse" ? [["participants", "✍️ Participants FSE"], ["dossiers", "📋 Pièces justificatives"], ["indicateurs", "📊 Indicateurs FSE"],
-    ["sep"], ["operations", "🛠️ Opérations"]]
-  : [...(MOI.espaces.mlds || MOI.espaces.fse || MOI.admin ? [["tous", "👥 Tous les jeunes"], ["ensemble", "📊 Vue d'ensemble"]] : []),
-    ...(MOI.titulaire ? [["demissions", "🔒 Démissions"]] : []), ["sep"], ...(MOI.admin ? [["admin", "🛠️ Administration"]] : [])];
+    ["fiches", "Fiches MLDS"], ...(SUIVI_OK() ? [["suivi", "Suivi des jeunes"], ["saisie", "Saisie"], ["agents", "Agents" + (!MOI.lecture && sNonLus(moiAgent()) ? ` <span class="badge">${sNonLus(moiAgent())}</span>` : "")]] : []),
+    ["menu", "Piloter", [...(SUIVI_OK() ? [["comptage", "Traces et motifs"]] : []), ["tableaux", "Tableaux de bord"], ["synthese", "Synthèse des accompagnements"],
+    ["dgesco", "Enquête DGESCO"], ["of", "Enquête OF"]]], ["sep"], ...(MOI.admin || !MOI.lecture ? [["import", "Import CSV"]] : [])]
+  : esp === "fse" ? [["participants", "Participants FSE"], ["dossiers", "Pièces justificatives"], ["indicateurs", "Indicateurs FSE"],
+    ["sep"], ["operations", "Opérations"]]
+  : [...(MOI.espaces.mlds || MOI.espaces.fse || MOI.admin ? [["tous", "Tous les jeunes"], ["ensemble", "Vue d'ensemble"]] : []),
+    ...(MOI.titulaire ? [["demissions", "🔒 Démissions"]] : []), ["sep"], ...(MOI.admin ? [["admin", "Administration"]] : [])];
 function rendre() {
   const ouverts = ESPACES.map(x => x[0]).filter(k => MOI.espaces[k]);
   if (!ouverts.length) { document.getElementById("nav").innerHTML = ""; document.getElementById("espaces").innerHTML = "";
     document.getElementById("vue").innerHTML = '<div class="carte ctrl"><h3>Aucun accès</h3><p>Votre adresse ne figure pas dans les autorisations de ce document. Adressez-vous au gestionnaire de l\'outil.</p></div>'; return; }
   ESP = espaceDe(VUE);
   if (!MOI.espaces[ESP]) { ESP = ouverts[0]; VUE = ""; }
-  const permises = ONGLETS_NAV(ESP).map(x => x[0]).filter(v => v !== "sep");
+  const plat = ONGLETS_NAV(ESP).flatMap(x => x[0] === "menu" ? x[2] : [x]);
+  const permises = plat.map(x => x[0]).filter(v => v !== "sep");
   if (!permises.includes(PARENT[VUE] || VUE)) VUE = permises[0];
   document.body.className = "esp-" + ESP;
   document.getElementById("espaces").innerHTML = ESPACES.filter(([k]) => MOI.espaces[k] || k !== "fse" || PRESENT.has("Participants_FSE")).map(([k, l]) => MOI.espaces[k]
     ? `<button data-espace="${k}" class="${ESP === k ? "on" : ""}">${l}</button>`
     : `<button class="ferme" disabled title="Vous ne saisissez pas dans cet espace">${l} 🔒</button>`).join("");
-  document.getElementById("nav").innerHTML = ONGLETS_NAV(ESP).map(([v, l]) => v === "sep" ? '<span class="sep"></span>' :
-    `<button data-nav="${v}" class="${VUE === v || PARENT[VUE] === v ? "on" : ""}">${l}</button>`).join("");
+  const actif = v => VUE === v || PARENT[VUE] === v;
+  const onglet = ([v, l]) => `<button data-nav="${v}" class="${actif(v) ? "on" : ""}"${actif(v) ? ' aria-current="page"' : ""}>${l}</button>`;
+  document.getElementById("nav").innerHTML = ONGLETS_NAV(ESP).map(x => x[0] === "sep" ? '<span class="sep"></span>'
+    : x[0] === "menu" ? (o => `<details class="menu nav-menu"><summary class="${o ? "on" : ""}">${x[1]}${o ? " · " + x[2].find(y => actif(y[0]))[1] : ""} ▾</summary><div class="menu-l">${x[2].map(onglet).join("")}</div></details>`)(x[2].some(y => actif(y[0])))
+    : onglet(x)).join("");
   const l = MOI.ligne;
   document.getElementById("moi").textContent = DEMO ? "Mode démonstration · données fictives" :
     l ? `${l.Courriel} · ${l.Role}${l.BEF && IX.bef.get(l.BEF) ? " · BEF " + IX.bef.get(l.BEF).Nom : l.Academie_eff ? " · académie de " + l.Academie_eff : ""}` : MOI.role;
@@ -299,7 +305,7 @@ function vueFiches() {
     <label>Statut DGESCO <select id="f-statut">${opt("", "Tous", F.statut)}${Object.entries(STATUT_LIB).map(([k, [l]]) => opt(k, l, F.statut)).join("")}${opt("attente", "En attente", F.statut)}</select></label>
     <label>Étape <select id="f-etape">${opt("", "Toutes", F.etape)}${opt("afaire", "À compléter", F.etape)}${opt("acc", "Accompagnement à renseigner", F.etape)}${opt("fin", "Situation finale à renseigner", F.etape)}</select></label>
     <label><input type="checkbox" id="f-of" ${F.of ? "checked" : ""}> OF</label>
-    ${MOI.espaces.tous ? `<label>FSE <select id="f-fse">${opt("", "Tous", F.fse)}${opt("oui", "Aussi suivis en FSE", F.fse)}${opt("non", "MLDS seulement", F.fse)}</select></label>` : ""}
+    ${MOI.espaces.tous && PRESENT.has("Participants_FSE") ? `<label>FSE <select id="f-fse">${opt("", "Tous", F.fse)}${opt("oui", "Aussi suivis en FSE", F.fse)}${opt("non", "MLDS seulement", F.fse)}</select></label>` : ""}
     <button class="btn sec" data-export-liste>⬇ CSV</button>
   </div>
   <div class="carte defile" style="padding:0;max-height:70vh"><table class="t">
@@ -430,7 +436,7 @@ function vueFiche() {
     ${j && j.of ? '<span class="tag t-of">Jeune OF</span>' : ""} ${j && j.fse ? `<button class="tag t-fse lien-tag" data-voir-jeune="${esc(j.cle)}">aussi suivi en FSE ›</button>` : ""} ${base.Statut_jeune ? `<span class="tag t-gris">${esc(base.Statut_jeune)}</span>` : ""}
     <div class="meta">${[a !== null ? a + " ans" : "", base.INE ? "INE " + base.INE : "", IX.bef.get(base.BEF) ? "BEF " + IX.bef.get(base.BEF).Nom : "",
       j ? j.fiches.length + " entretien(s)" : "", ].filter(Boolean).map(esc).join(" · ")}${j && SUIVI_OK() && referentDe(j) ? " · référent : " + sAg(referentDe(j)) : ""}</div>${j && SUIVI_OK() ? chipsMotifs(j) : ""}</div>
-    <div class="act">${j && SUIVI_OK() ? boutonsSuivi(j) : ""}<button class="btn sec" onclick="print()">🖨 Imprimer</button></div></div>
+    <div class="act">${j && SUIVI_OK() && !MOI.lecture ? boutonsSuivi(j) : '<button class="btn sec" onclick="print()">Imprimer</button>'}</div></div>
   ${j ? `<div class="pilules"><span class="note">Entretiens :</span>${j.fiches.map(x => `<button class="pilule ${!nouvelle && x.id === f.id ? "on" : ""}" data-choisir-fiche="${x.id}">${fmt(x.Date_entretien) || "sans date"}${x.Type_entretien ? " · " + esc(x.Type_entretien.replace("Entretien de ", "")) : ""}</button>`).join("")}
     ${ro ? "" : `<button class="pilule ${nouvelle ? "on" : ""}" data-nouvel-entretien>+ nouvel entretien</button>`}</div>` : ""}
   <div class="onglets">${ongl.map(([k, l]) => `<button data-onglet="${k}" class="${ONGLET === k ? "on" : ""}">${l}</button>`).join("")}</div>
@@ -727,7 +733,7 @@ document.addEventListener("click", async e => {
   const t = e.target.closest("[data-nav],[data-jeune],[data-retour],[data-onglet],[data-choisir-fiche],[data-nouvel-entretien],[data-nouvelle-fiche],[data-enregistrer],[data-ajout-scol],[data-modif-scol],[data-ajout-suivi],[data-ajout-of],[data-filtre-etape],[data-filtre-of],[data-filtre-fse],[data-export-liste],[data-espace],[data-voir-jeune],[data-ajout-dem],[data-creer-fiche],[data-ouvrir-fiche],[data-fd-etat],[data-export-dem],#kit-verif,#kit-appliquer");
   if (!t || t.closest(".module")) return;
   const d = t.dataset;
-  if (d.espace) return aller(ONGLETS_NAV(d.espace).find(x => x[0] !== "sep")[0]);
+  if (d.espace) return aller(ONGLETS_NAV(d.espace).find(x => x[0] !== "sep" && x[0] !== "menu")[0]);
   if (d.voirJeune) return aller("jeune", { CLE: d.voirJeune });
   if (d.nav) return aller(d.nav);
   if (d.jeune) return aller("fiche", { CLE: d.jeune, FICHE: (JEUNES.find(j => j.cle === d.jeune) || {}).der?.id, ONGLET: SUIVI_OK() ? "fil" : "entretien" });

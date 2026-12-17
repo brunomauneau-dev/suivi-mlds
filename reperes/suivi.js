@@ -17,6 +17,9 @@ const S_CAT = {}; S_QUOI.forEach(([, c, xs]) => xs.forEach(x => S_CAT[x] = c));
 const S_CATLIB = { trace: "Traces de prévention", ent: "Entretiens", act: "Actions d'accompagnement", of: "Obligation de formation" };
 const S_QUI = ["Jeune", "Mère", "Père", "Tuteur", "Établissement", "CIO", "Psy-EN", "Autre agent MLDS", "Éducateur (ASE, PJJ, prévention)", "Soin", "Mission locale", "Partenaire PSAD", "Entreprise", "Autre"];
 const S_COMM = ["Téléphone", "Courriel", "SMS", "Courrier", "Présentiel", "Visioconférence", "Information partenaire"];
+// fenêtre « + Trace » : les choix les plus courants d'abord (liste fixe, la même pour tous ; jamais calculée sur l'usage d'un agent)
+const S_QUOI_FREQ = ["Échange", "Prise de rendez-vous", "Rendez-vous", "Relance", "Entretien de suivi", "Stage / immersion"];
+const S_QUI_FREQ = ["Jeune", "Mère", "Père", "Établissement", "Psy-EN", "Mission locale"];
 const S_LIEUX = ["Établissement", "CIO", "Mission locale", "Domicile", "Distanciel", "Autre"];
 const S_PRESENTS = ["Élève lui-même", "Représentant légal", "CPE", "Professeur principal", "Psy-EN", "Assistant social", "Partenaire"];
 const S_FAM = [["Scolarité", 0, ["Absentéisme", "Démotivation, désintérêt", "Difficultés scolaires", "Difficultés d'adaptation", "Comportement", "Exclusion, conseil de discipline"]],
@@ -58,8 +61,16 @@ const pafiDe = j => { const f = j.fiches.find(x => PAFI_VAL.includes(x.Accompagn
 const legere = j => j.fiches.every(f => !f.Date_entretien);
 const actif = j => !etape3(j.der) && j.der.Annee_scolaire === anneeScolaire(auj());   // en cours : entretien de l'année, pas de sortie
 const sDerniere = j => { const e = journalDe(j)[0]; return Math.max(e ? e.Date : 0, ...j.fiches.map(f => f.Date_entretien || 0)) || 0; };
-function pills(g, xs, on, multi) {
-  return `<div class="pilules pil-s" data-sgroup="${g}" data-multi="${multi ? 1 : 0}">` + xs.map(x => `<button type="button" class="pilule ${on.includes(x) ? "on" : ""}" data-val="${esc(x)}">${esc(x)}</button>`).join("") + "</div>";
+const pilule = (x, on) => `<button type="button" class="pilule ${on ? "on" : ""}" aria-pressed="${on ? "true" : "false"}" data-val="${esc(x)}">${esc(x)}</button>`;
+function pills(g, xs, on, multi, label) {
+  return `<div class="pilules pil-s" role="group"${label ? ` aria-label="${esc(label)}"` : ""} data-sgroup="${g}" data-multi="${multi ? 1 : 0}">` + xs.map(x => pilule(x, on.includes(x))).join("") + "</div>";
+}
+// les choix courants, puis « Toutes les… » qui déplie le reste (groupé ou non) ; un choix déplié reste visible
+function pillsFreq(g, freq, groupes, multi, label, plus) {
+  const reste = groupes.map(([t, xs]) => [t, xs.filter(x => !freq.includes(x))]).filter(([, xs]) => xs.length);
+  return `<div class="pilules pil-s" role="group" aria-label="${esc(label)}" data-sgroup="${g}" data-multi="${multi ? 1 : 0}">${freq.map(x => pilule(x, false)).join("")}
+    <button type="button" class="lien plus-b" data-plus aria-expanded="false">${plus} ▾</button>
+    <div class="plus-z" hidden>${reste.map(([t, xs]) => (t ? `<div class="sous">${esc(t)}</div>` : "") + xs.map(x => pilule(x, false)).join("")).join("")}</div></div>`;
 }
 const lirePills = (r, g) => [...r.querySelectorAll(`[data-sgroup="${g}"] .pilule.on`)].map(b => b.dataset.val);
 function sBarres(L, petits) {
@@ -72,7 +83,11 @@ const compterPar = (rows, f) => { const o = {}; rows.forEach(r => [].concat(f(r)
 /* ====================================================================== en-tête, navigation */
 function majSuivi() {
   const b = document.getElementById("btn-trace");
-  if (b) b.hidden = !(SUIVI_OK() && ESP === "mlds" && !MOI.lecture);
+  if (!b) return;
+  b.hidden = !(SUIVI_OK() && ESP === "mlds" && !MOI.lecture);
+  const j = VUE === "fiche" && CLE ? JEUNES.find(x => x.cle === CLE) : null;   // sur une fiche, la trace est pour ce jeune
+  b.textContent = j ? "+ Trace · " + nomJeune(j.der) : "+ Trace";
+  b.title = j ? "Nouvelle trace pour " + nomJeune(j.der) : "Nouvelle trace (choisir le ou les jeunes)";
 }
 function chipsMotifs(j) {
   const ms = motifsDe(j), pr = principalDe(j), nbS = ms.filter(m => S_SENS.has(m.Motif)).length;
@@ -85,8 +100,12 @@ function chipsMotifs(j) {
 function boutonsSuivi(j) {
   if (MOI.lecture) return "";
   const p = pafiDe(j), acc = j.der.Accompagnement_Academique;
-  return `${p ? "" : `<button class="btn sec" data-s-pafi ${acc ? `disabled title="L'entretien en cours a déjà un accompagnement (${esc(acc)}) : saisir un nouvel entretien"` : ""}>Formaliser un PAFI</button>`}
-    <button class="btn sec" data-s-motifs>Motifs</button><button class="btn sec" data-s-dispo="${esc(j.cle)}">+ Dispositif</button><button class="btn sec" data-s-transmettre>✉ Transmettre</button><button class="btn sec" data-s-passation>Changer de référent</button><button class="btn" data-s-trace="${esc(j.cle)}">+ Trace</button>`;
+  // « + Trace » est le bouton jaune de l'en-tête, qui reprend ce jeune ; ici, le jalon PAFI, les motifs et le reste dans un menu
+  return `${p ? "" : `<button class="btn" data-s-pafi ${acc ? `disabled title="L'entretien en cours a déjà un accompagnement (${esc(acc)}) : saisir un nouvel entretien"` : ""}>Formaliser un PAFI</button>`}
+    <button class="btn sec" data-s-motifs>Motifs</button>
+    <details class="menu"><summary class="btn sec">Autres actions ▾</summary><div class="menu-l">
+      <button type="button" data-s-dispo="${esc(j.cle)}">+ Dispositif hors établissement</button><button type="button" data-s-transmettre>Transmettre à un agent</button>
+      <button type="button" data-s-passation>Changer de référent</button><button type="button" onclick="print()">Imprimer la fiche</button></div></details>`;
 }
 
 /* ====================================================================== fil du suivi (onglet de la fiche) */
@@ -136,7 +155,7 @@ function ongletFil(j) {
   const qui = compterPar(jr, e => ll(e.Qui)), mx = qui.length ? qui[0][1] : 1;
   const filtres = [["tout", "Tout"], ["trace", "Traces"], ["ent", "Entretiens"], ["act", "Actions"], ["of", "OF"], ["dispo", "Hors établissement"], ["msg", "Transmissions"], ["scol", "Scolarité"]];
   return `<div class="grille"><div>
-    <div class="bar">${filtres.map(([k, l]) => `<button class="pilule ${S_FILTRE === k ? "on" : ""}" data-s-filtre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${tout.length} éléments, du plus récent au plus ancien</span></div>
+    <div class="bar">${filtres.map(([k, l]) => `<button class="pilule ${S_FILTRE === k ? "on" : ""}" aria-pressed="${S_FILTRE === k}" data-s-filtre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${tout.length} éléments, du plus récent au plus ancien</span></div>
     ${m ? '<p class="avert">Lecture : commentaires, détails d\'entretien et motifs sensibles masqués.</p>' : ""}
     <div class="fil">${fil}</div>
     <p class="note" style="margin-top:12px">Le fil reprend le journal, les entretiens EDS/EDP, la scolarité et le parcours OF. Le détail de la scolarité reste dans l'onglet « Scolarité N / N-1 / N-2 ».</p></div>
@@ -166,11 +185,11 @@ function vueSuivi() {
   const dep = sel.filter(x => { const s = sjDe(x.j); return s && s.Etape && s.Etape_date && s.Etape_date < auj(); }).length;
   const t90 = sel.reduce((n, x) => n + journalDe(x.j).filter(e => sJours(e.Date) <= 90).length, 0);
   const befs = [...IX.bef.values()].sort((a, b) => a.Nom.localeCompare(b.Nom)), MAX = 300;
-  return `<div class="bar"><span class="pilules" style="margin:0">${[["mes", `Mes jeunes${DEMO ? " (" + agentC(moi) + ")" : ""}`], ["tous", "Tous"]].map(([k, l]) => `<button class="pilule ${SF.perim === k ? "on" : ""}" data-s-perim="${k}">${esc(l)}</button>`).join("")}</span>
+  return `<div class="bar"><span class="pilules" style="margin:0">${[["mes", `Mes jeunes${DEMO ? " (" + agentC(moi) + ")" : ""}`], ["tous", "Tous"]].map(([k, l]) => `<button class="pilule ${SF.perim === k ? "on" : ""}" aria-pressed="${SF.perim === k}" data-s-perim="${k}">${esc(l)}</button>`).join("")}</span>
     <input id="s-q" placeholder="Nom, établissement…" value="${esc(SF.q)}" style="width:200px">
     <label>BEF <select id="s-bef"><option value="">Tous</option>${befs.map(b => `<option value="${b.id}" ${SF.bef === String(b.id) ? "selected" : ""}>${esc(b.Nom)}</option>`).join("")}</select></label>
     <label><input type="checkbox" id="s-sortis" ${SF.sortis ? "checked" : ""}> avec les jeunes sortis</label>
-    ${MOI.lecture ? "" : '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-s-legere>+ Jeune sans fiche</button><button class="btn" data-s-trace="">+ Trace</button></span>'}</div>
+    ${MOI.lecture ? "" : '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-s-legere>+ Jeune sans fiche</button></span>'}</div>
   <div class="tuiles"><div class="tuile"><b>${sel.length}</b><span>jeunes${SF.sortis ? "" : " en cours de suivi"}</span></div>
     <div class="tuile ${sans ? "alerte" : ""}"><b>${sans}</b><span>sans trace depuis plus de 4 semaines</span></div>
     <div class="tuile ${dep ? "alerte" : ""}"><b>${dep}</b><span>prochaine étape dépassée</span></div><div class="tuile"><b>${t90}</b><span>traces sur 90 jours</span></div></div>
@@ -180,7 +199,7 @@ function vueSuivi() {
       <td>${p ? `<span class="tag t-hors">${esc(p.val)}</span>` : legere(j) ? '<span class="tag t-leg">fiche légère</span>' : j.der.Accompagnement_Academique ? `<span class="tag t-gris">${esc(j.der.Accompagnement_Academique)}</span>` : '<span class="tag t-gris">suivi</span>'}</td>
       <td>${d ? fmt(d) : "—"}</td><td class="n">${n === null ? "—" : al ? `<span class="tag t-of">${n} j</span>` : n + " j"}</td>
       <td>${s && s.Etape ? `${esc(s.Etape)} · ${court(s.Etape_date)}${ed ? ' <span class="tag t-of">dépassée</span>' : ""}` : '<span class="vide">—</span>'}</td>
-      ${MOI.lecture ? "" : `<td><button class="btn petit sec" data-s-trace="${esc(j.cle)}">+ trace</button></td>`}</tr>`; }).join("") || '<tr><td colspan="8" class="vide">Aucun jeune.</td></tr>'}</tbody></table></div>
+      ${MOI.lecture ? "" : `<td><button class="btn petit sec survol" data-s-trace="${esc(j.cle)}" aria-label="+ trace pour ${esc(nomJeune(j.der))}">+ trace</button></td>`}</tr>`; }).join("") || '<tr><td colspan="8" class="vide">Aucun jeune.</td></tr>'}</tbody></table></div>
   <p class="note">Les plus anciennes traces en premier. Alerte au-delà de ${S_SEUIL} jours sans trace. ${sel.length > MAX ? `${MAX} premiers affichés.` : ""}</p>`;
 }
 
@@ -215,17 +234,17 @@ function vueComptageSuivi() {
 }
 
 /* ====================================================================== fenêtres de saisie */
-const quoiPills = on => `<div class="pilules pil-s" data-sgroup="quoi" data-multi="0">` + S_QUOI.map(([g, , xs]) => `<div class="sous">${g}</div>` +
-  xs.map(x => `<button type="button" class="pilule ${on === x ? "on" : ""}" data-val="${esc(x)}">${esc(x)}</button>`).join("")).join("") + "</div>";
 function ouvrirTrace(cle) {
   let choisis = cle ? [cle] : (VUE === "fiche" && CLE ? [CLE] : []);
   const fond = modal(`<h3>+ Trace</h3><p class="note" style="margin:-6px 0 12px">Trois clics : quoi, avec qui, comment. Le texte est facultatif.</p>
     <div class="lbl">Jeune(s) concerné(s)</div><div class="srch" id="t-chips"></div><div class="sugg" id="t-sugg" hidden></div>
-    <div class="grp"><span>Quoi</span>${quoiPills("")}</div><div class="grp"><span>Avec qui</span>${pills("qui", S_QUI, [], 1)}</div><div class="grp"><span>Comment</span>${pills("comm", S_COMM, [], 0)}</div>
+    <div class="grp"><span>Quoi</span>${pillsFreq("quoi", S_QUOI_FREQ, S_QUOI.map(([g, , xs]) => [g, xs]), 0, "Quoi", "Toutes les actions")}</div>
+    <div class="grp"><span>Avec qui</span>${pillsFreq("qui", S_QUI_FREQ, [["", S_QUI]], 1, "Avec qui", "Autres interlocuteurs")}</div>
+    <div class="grp"><span>Comment</span>${pills("comm", S_COMM, [], 0, "Comment")}</div>
     <div class="ligne-form"><label>Date<input type="date" id="t-date" value="${iso(auj())}"></label><label style="flex:1;min-width:200px">Commentaire (facultatif, factuel)<input id="t-txt"></label></div>
     <details class="det" id="t-det"><summary>Détails de l'entretien (lieu, présents, situation, projet…)</summary><div class="form" style="margin-top:10px">
       <label>Lieu<select id="t-lieu"><option></option>${S_LIEUX.map(x => `<option>${x}</option>`).join("")}</select></label>
-      <label class="large">Personnes présentes${pills("pres", S_PRESENTS, [], 1)}</label><label class="large">Situation constatée<textarea id="t-sit"></textarea></label>
+      <label class="large">Personnes présentes${pills("pres", S_PRESENTS, [], 1, "Personnes présentes")}</label><label class="large">Situation constatée<textarea id="t-sit"></textarea></label>
       <label class="large">Projet du jeune<textarea id="t-proj"></textarea></label><label>Consentement RGPD recueilli<select id="t-rgpd"><option></option><option>Oui</option><option>Non</option></select></label></div></details>
     <div class="avert" style="margin-top:12px">« Soin » et « Exemption OF » : on note seulement le fait, jamais le contenu ni la nature du soin.</div>
     <div class="pied"><span class="msg" id="t-msg"></span><button class="btn sec" data-fermer>Annuler</button><button class="btn" id="t-ok">Enregistrer</button></div>`);
@@ -435,10 +454,10 @@ function vueAgent() {
   const nomMois = k => ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][+k.slice(5) - 1];
   return `<div class="bar"><button class="btn sec petit" data-nav="agents">‹ Agents</button></div>
   <div class="tete"><div class="av" style="background:var(--violet)">${esc(agentC(a).slice(0, 2).toUpperCase())}</div><div><b>${esc(agentC(a))}</b><div class="meta">${esc(((T.Autorisations_BEF || []).find(x => x.Courriel === a) || {}).Role || "Agent")} · ${esc(compterPar(js.map(x => x.j), j => j.der.BEF_Nom)[0]?.[0] || "")}</div></div>
-    ${moi ? '<div class="act"><button class="btn sec" data-s-hors>+ Activité sans jeune</button><button class="btn" data-s-trace="">+ Trace</button></div>' : ""}</div>
+    ${moi ? '<div class="act"><button class="btn sec" data-s-hors>+ Activité sans jeune</button></div>' : ""}</div>
   <div class="tuiles"><div class="tuile"><b>${js.length}</b><span>jeunes en référence</span></div><div class="tuile"><b>${autres.length}</b><span>autres jeunes rencontrés (réunions, relais)</span></div>
     <div class="tuile"><b>${ev.filter(e => sJours(e.Date) <= 30).length}</b><span>traces sur 30 jours</span></div><div class="tuile"><b>${act.filter(x => sJours(x.Date) <= 90).length}</b><span>activités sans jeune sur 90 jours</span></div></div>
-  <div class="grille"><div class="carte"><div class="bar">${[["tout", "Toute l'activité"], ["jeunes", "Avec des jeunes"], ["sans", "Sans jeune"]].map(([k, l]) => `<button class="pilule ${S_AFILTRE === k ? "on" : ""}" data-s-afiltre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${items.length} éléments · un clic sur un jeune ouvre sa fiche</span></div>
+  <div class="grille"><div class="carte"><div class="bar">${[["tout", "Toute l'activité"], ["jeunes", "Avec des jeunes"], ["sans", "Sans jeune"]].map(([k, l]) => `<button class="pilule ${S_AFILTRE === k ? "on" : ""}" aria-pressed="${S_AFILTRE === k}" data-s-afiltre="${k}">${l}</button>`).join("")}<span class="note" style="margin-left:auto">${items.length} éléments · un clic sur un jeune ouvre sa fiche</span></div>
     <div class="fil">${items.slice(0, 80).map(x => x.h).join("") || '<p class="note">Rien.</p>'}</div>${items.length > 80 ? '<p class="note">80 plus récents affichés.</p>' : ""}</div>
   <div>${moi || (!m && msgs.length) ? `<div class="carte"><h3>✉ Transmissions ${sNonLus(a) ? `<span class="tag t-of">${sNonLus(a)} à lire</span>` : ""}</h3>${msgs.slice(0, 8).map(x => `<div class="msgag ${x.A === a && !x.Lu ? "nl" : ""}"><div class="note">${court(x.Date)} · ${x.De === a ? "à " + sAg(x.A) : "de " + sAg(x.De)} · ${lienJ(x.Cle_jeune)}</div>${m ? "" : esc(x.Texte || "")}${x.A === a && !x.Lu && moi ? ` <button class="lien" data-s-lu="${x.id}">marquer lu</button>` : ""}</div>`).join("") || '<span class="vide">Aucune</span>'}</div>` : ""}
     <div class="carte"><h3>Ses jeunes</h3>${js.map(({ j, d }) => { const n = d ? sJours(d) : null; return `<div class="ligj clic" data-jeune="${esc(j.cle)}"><span>${esc(nomJeune(j.der))}</span><span class="note">${esc(j.der.EPLE_Nom_Texte || "")}</span><span class="n">${n === null || n > S_SEUIL ? `<span class="tag t-of">${n === null ? "—" : n + " j"}</span>` : n + " j"}</span></div>`; }).join("") || '<span class="vide">Aucun</span>'}</div>
@@ -474,7 +493,12 @@ function ouvrirTransmettre() {
 /* ====================================================================== événements */
 document.addEventListener("click", e => {
   const pil = e.target.closest(".modal [data-sgroup] .pilule");
-  if (pil) { const g = pil.closest("[data-sgroup]"); if (g.dataset.multi !== "1") g.querySelectorAll(".pilule").forEach(b => b !== pil && b.classList.remove("on")); pil.classList.toggle("on"); return; }
+  if (pil) { const g = pil.closest("[data-sgroup]"); if (g.dataset.multi !== "1") g.querySelectorAll(".pilule").forEach(b => { if (b !== pil) { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); } });
+    pil.setAttribute("aria-pressed", String(pil.classList.toggle("on"))); return; }
+  const plus = e.target.closest("[data-plus]");
+  if (plus) { const z = plus.parentElement.querySelector(".plus-z"); z.hidden = !z.hidden; plus.setAttribute("aria-expanded", String(!z.hidden));
+    plus.textContent = plus.textContent.replace(/[▾▴]$/, z.hidden ? "▾" : "▴"); return; }
+  document.querySelectorAll("details.menu[open]").forEach(m => { if (!m.contains(e.target) || e.target.closest(".menu-l button")) m.open = false; });
   if (e.target.closest("[data-jeune]") && !e.target.closest("[data-s-trace]")) S_FILTRE = "tout";   // une autre fiche s'ouvre sur tout le fil
   const t = e.target.closest("[data-s-trace],[data-s-pafi],[data-s-motifs],[data-s-passation],[data-s-etape],[data-s-legere],[data-s-filtre],[data-s-perim],[data-s-export],[data-s-ouvrir-entretien],[data-s-agent],[data-s-dispo],[data-s-transmettre],[data-s-hors],[data-s-lu],[data-s-afiltre],#btn-trace");
   if (!t) return;
