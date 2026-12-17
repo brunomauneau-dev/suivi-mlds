@@ -374,8 +374,7 @@ function vueSaisie() {
   const F = [[1, "Fiche de saisie élève", "Identification, entretien EDS/EDP, scolarité, analyse de la situation, accompagnement et sortie.", "data-nouvelle-fiche", "déjà dans le widget", "t-gris"],
     [2, "Dispositifs hors établissement", "Un jeune accueilli dans une structure extérieure : pôle, micro-lycée, E2C, EPIDE, mission locale, service civique, soin…", "data-s-dispo=\"\"", "nouveau", "t-hors"]];
   return `<div class="carte" style="border-left:4px solid var(--bleu)"><h3 style="margin:0 0 4px">Formulaires de saisie</h3><p class="note" style="margin:0">Choisissez le formulaire. Chaque saisie s'ajoute au fil du suivi du jeune.</p></div>
-  <div class="cartes-form">${F.map(([n, t, d, a, e, c]) => `<button class="fcarte" ${MOI.lecture ? "disabled" : a}><span class="fn">${n}</span><b>${t}</b><span>${d}</span><em class="tag ${c}">${e}</em></button>`).join("")}
-    <div class="fcarte vide-c"><span class="fn">3</span><b>À compléter</b><span>Prochain formulaire à définir.</span></div></div>
+  <div class="cartes-form">${F.map(([n, t, d, a, e, c]) => `<button class="fcarte" ${MOI.lecture ? "disabled" : a}><span class="fn">${n}</span><b>${t}</b><span>${d}</span><em class="tag ${c}">${e}</em></button>`).join("")}</div>
   <div class="carte"><h3>Dernières saisies de dispositifs hors établissement</h3><div class="defile"><table class="t"><thead><tr><th>Jeune</th><th>Dispositif</th><th>Structure</th><th>Du</th><th>Statut</th><th>Saisi par</th></tr></thead><tbody>
   ${recents.map(d => { const j = JEUNES.find(x => x.cle === d.Cle_jeune); return `<tr class="clic" data-jeune="${esc(d.Cle_jeune)}"><td><b>${esc(j ? nomJeune(j.der) : "?")}</b></td><td>${esc(d.Dispositif)}</td><td>${esc(d.Structure || "")}</td><td>${fmt(d.Du)}</td><td>${tagStatutD(d.Statut)}</td><td>${esc(agentC(d.Agent))}</td></tr>`; }).join("") || '<tr><td colspan="6" class="vide">Aucune saisie.</td></tr>'}</tbody></table></div></div>`;
 }

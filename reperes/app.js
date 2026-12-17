@@ -290,7 +290,7 @@ function vueFiches() {
     <div class="tuile alerte clic" data-filtre-etape="fin"><b>${finA}</b><span>situation finale à renseigner</span></div>
     <div class="tuile clic" data-filtre-of="1"><b>${JEUNES.filter(j => j.of).length}</b><span>jeunes OF (16-18 ans)</span></div>
     <div class="tuile"><b>${JEUNES.filter(j => j.etabs > 1).length}</b><span>plusieurs établissements</span></div>
-    ${MOI.espaces.tous ? `<div class="tuile fse clic" data-filtre-fse="oui"><b>${JEUNES.filter(j => j.fse).length}</b><span>aussi suivis en FSE</span></div>` : ""}</div>
+    ${MOI.espaces.tous && PRESENT.has("Participants_FSE") ? `<div class="tuile fse clic" data-filtre-fse="oui"><b>${JEUNES.filter(j => j.fse).length}</b><span>aussi suivis en FSE</span></div>` : ""}</div>
   <div class="bar">
     ${MOI.lecture ? "" : '<button class="btn" data-nouvelle-fiche>+ Nouvelle fiche EDS/EDP</button>'}
     <input id="f-q" placeholder="Nom, INE, établissement, commune…" value="${esc(F.q)}" style="width:250px">

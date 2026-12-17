@@ -12,9 +12,9 @@
 <script src="modules/dgesco.js?v=3" defer></script>
 <script src="modules/of.js?v=3" defer></script>
 <script src="modules/import.js?v=3" defer></script>
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=5" defer></script>
 <script src="espaces.js?v=3" defer></script>
-<script src="suivi.js?v=5" defer></script>
+<script src="suivi.js?v=6" defer></script>
 <style>
 :root{--bleu:#16537F;--bleu2:#2a78d6;--nuit:#0f3f62;--fond:#f4f3ef;--carte:#fff;--trait:#e1e0d9;--gris:#5f5e5a;--texte:#1b1b1a;
  --vert:#1d7a46;--vertf:#d6efdf;--orange:#b5650d;--orangef:#fde9cf;--rouge:#b3261e;--rougef:#fde8e7;--violet:#6b46c1;--violetf:#efe8fb;--bleuf:#e8f0fa;--champ:#fff;--calc:#f2f7fc;
@@ -117,11 +117,10 @@ hr.sep-volet{border:0;border-top:1px dashed var(--trait);margin:12px 0}
 table.t td.n,table.t th.n{text-align:right}table.t td.c,table.t th.c{text-align:center}table.t tr.fort td{font-weight:700;background:var(--fond)}
 .volet-mini p{margin:5px 0}
 /* suivi détaillé (suivi.js) */
-.cartes-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:12px 0}
+.cartes-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
 .fcarte{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;font:inherit;color:inherit;background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:16px;cursor:pointer;min-width:0}
 .fcarte:hover:not([disabled]){border-color:var(--bleu)}.fcarte b{font-size:16px}.fcarte>span{color:var(--gris);font-size:13px}.fcarte em{font-style:normal;margin-top:auto}.fcarte[disabled]{opacity:.6;cursor:default}
-.fcarte.vide-c{border-style:dashed;cursor:default;background:transparent}
-.fcarte .fn{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--bleu);color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:14px}.fcarte.vide-c .fn{background:var(--trait);color:var(--gris)}
+.fcarte .fn{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--bleu);color:#fff;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .lien.ag{font-weight:600;color:var(--violet);text-decoration:none}.lien.ag:hover{text-decoration:underline}
 .ev.dispo:before{background:var(--violet);border-color:var(--violet)}.ev.hors:before{background:var(--violet);border-color:var(--violet);border-radius:2px}.ev.transm:before{background:var(--carte);border-color:var(--orange)}
 .msgag{padding:8px 0;border-bottom:1px solid var(--trait);font-size:13px}.msgag.nl{border-left:3px solid var(--orange);padding-left:8px}
