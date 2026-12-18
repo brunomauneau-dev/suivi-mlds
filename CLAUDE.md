@@ -52,6 +52,8 @@ Le widget s'adapte à ce que contient le document, sans rien changer quand toute
 - Les tables du kit recopient mot pour mot les règles de `Parcours_OF`, et leur texte libre celle de `Saisie.Suivi_eleve`.
   Restrictions en plus : motifs sensibles, transmissions, activités, réglages. Source unique : `kit-extension/outils/regles_kit.py`
   (produit `regles_acces.json` et les formules de `regles_acces.md`).
+- `kit-extension/outils/appliquer.py` met un document à jour (tables puis règles manquantes, rien d'existant touché).
+  C'est l'utilisateur qui le lance, sur son document ; jamais nous, jamais sur celui du collègue.
 - Le widget suit ces règles : IEN-IO en lecture (`MOI.lecture`) ; chefs d'établissement et RDS sans suivi détaillé (`SUIVI_HORS`).
 - Une règle nouvelle se vérifie par simulation sur la démo fictive (avant / après, compte par compte), avant toute proposition.
 

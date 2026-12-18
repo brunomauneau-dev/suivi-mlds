@@ -37,11 +37,24 @@ Les règles de `Parcours_OF` s'y recopient donc mot pour mot (voir `regles_acces
 - `regles_acces.json` : les mêmes règles, dans l'ordre d'évaluation.
 - `outils/fabriquer_actions.py` : le script qui produit les deux JSON d'actions (à relire plutôt que le JSON).
 - `outils/regles_kit.py` : le script qui produit `regles_acces.json` et les formules de `regles_acces.md`.
+- `outils/appliquer.py` : met à jour un document en une commande (tables manquantes, puis règles d'accès manquantes).
 
 ## Comment l'essayer sans risque
 
 1. Dans Grist, **dupliquer** le document (« Enregistrer une copie », de préférence **sans les données**), et travailler sur la copie.
-2. Appliquer un module sur la copie, avec l'API Grist (clé API personnelle du propriétaire) :
+2. Le plus simple : `outils/appliquer.py`, lancé par le propriétaire sur la copie. Sans `--appliquer`, il ne fait que lire
+   et dire ce qu'il ajouterait. Il n'ajoute que ce qui manque (tables, puis règles des tables du kit qui n'en ont aucune)
+   et ne touche à rien d'existant ; `--ligne-perso` ajoute la règle « chacun lit sa ligne ».
+
+   ```bash
+   export GRIST_API_KEY=<clé>
+   ```
+
+   ```bash
+   python3 kit-extension/outils/appliquer.py --serveur https://<serveur-grist> --doc <id-de-la-COPIE> --ligne-perso
+   ```
+
+   Ou, à la main, appliquer un module avec l'API Grist (clé API personnelle du propriétaire) :
 
    ```bash
    python3 -c "import json;print(json.dumps(json.load(open('kit-extension/ajouter_tables.json'))['1_suivi_detaille']))" > module1.json
@@ -90,4 +103,6 @@ Pour revenir en arrière : `retirer_tables.json` (même commande), qui ne touche
 Sur un banc d'essai local (sans aucune donnée réelle), le widget a tourné avec **le schéma du document de référence + ce kit** et
 des données fictives : navigation complète, et toutes les écritures (traces, motifs, étape, transmission, dispositif,
 activité sans jeune, scolarité) acceptées, sans colonne ni table manquante. Les règles d'accès ont été simulées compte par
-compte sur des données fictives (voir `regles_acces.md`). Le kit n'a **pas** été essayé dans un vrai Grist.
+compte sur des données fictives (voir `regles_acces.md`). `appliquer.py` a été essayé contre une imitation locale de l'API Grist
+(document fictif sans le kit, puis avec le kit sans règles) : règles posées identiques aux règles simulées, règles existantes
+intactes, relance sans effet. Le kit et le script n'ont **pas** été essayés dans un vrai Grist.
