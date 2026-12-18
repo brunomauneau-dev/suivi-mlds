@@ -233,8 +233,11 @@ function rendre() {
     : x[0] === "menu" ? (o => `<details class="menu nav-menu"><summary class="${o ? "on" : ""}">${x[1]}${o ? " · " + x[2].find(y => actif(y[0]))[1] : ""} ▾</summary><div class="menu-l">${x[2].map(onglet).join("")}</div></details>`)(x[2].some(y => actif(y[0])))
     : onglet(x)).join("");
   const l = MOI.ligne;
-  document.getElementById("moi").textContent = DEMO ? "Mode démonstration · données fictives" :
+  const moiTxt = DEMO ? "Mode démonstration · données fictives" :
     l ? `${l.Courriel} · ${l.Role}${l.BEF && IX.bef.get(l.BEF) ? " · BEF " + IX.bef.get(l.BEF).Nom : l.Academie_eff ? " · académie de " + l.Academie_eff : ""}` : MOI.role;
+  // l'administrateur rejoint sa page d'un clic depuis l'en-tête (elle est aussi dans l'espace « Tous »)
+  document.getElementById("moi").innerHTML = MOI.admin && !DEMO && VUE !== "admin"
+    ? `<button class="moi-lien" data-nav="admin">${esc(moiTxt)} ›</button>` : esc(moiTxt);
   const v = document.getElementById("vue");
   const vuesEspaces = { participants: vueParticipants, participant: vueParticipant, dossiers: vueDossiers, indicateurs: vueIndicateurs,
     operations: vueOperations, tous: vueTous, jeune: vueJeune, ensemble: vueEnsemble, suivi: vueSuivi, comptage: vueComptageSuivi, saisie: vueSaisie, agents: vueAgents, agent: vueAgent };
