@@ -42,7 +42,11 @@ Les règles de `Parcours_OF` s'y recopient donc mot pour mot (voir `regles_acces
 ## Comment l'essayer sans risque
 
 1. Dans Grist, **dupliquer** le document (« Enregistrer une copie », de préférence **sans les données**), et travailler sur la copie.
-2. Le plus simple : `outils/appliquer.py`, lancé par le propriétaire sur la copie. Sans `--appliquer`, il ne fait que lire
+2. Le plus simple, sans rien installer : dans le widget REPÈRES, page **Administration**, carte **« Mise à jour du document »**
+   (propriétaire seulement). « Vérifier » montre ce qui manque sans rien modifier ; « Appliquer » ajoute les tables et règles
+   manquantes, rien d'autre. Elle lit les mêmes fichiers que le script (`ajouter_tables.json`, `regles_acces.json`).
+
+   Autre possibilité : `outils/appliquer.py`, lancé par le propriétaire sur la copie. Sans `--appliquer`, il ne fait que lire
    et dire ce qu'il ajouterait. Il n'ajoute que ce qui manque (tables, puis règles des tables du kit qui n'en ont aucune)
    et ne touche à rien d'existant ; `--ligne-perso` ajoute la règle « chacun lit sa ligne ».
 

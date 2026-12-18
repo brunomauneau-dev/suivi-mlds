@@ -12,9 +12,10 @@
 <script src="modules/dgesco.js?v=3" defer></script>
 <script src="modules/of.js?v=3" defer></script>
 <script src="modules/import.js?v=3" defer></script>
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 <script src="espaces.js?v=3" defer></script>
 <script src="suivi.js?v=11" defer></script>
+<script src="majdoc.js?v=1" defer></script>
 <style>
 :root{--bleu:#16537F;--bleu2:#2a78d6;--nuit:#0f3f62;--fond:#f4f3ef;--carte:#fff;--trait:#e1e0d9;--gris:#5f5e5a;--texte:#1b1b1a;
  --vert:#1d7a46;--vertf:#d6efdf;--orange:#b5650d;--orangef:#fde9cf;--rouge:#b3261e;--rougef:#fde8e7;--violet:#6b46c1;--violetf:#efe8fb;--bleuf:#e8f0fa;--champ:#fff;--calc:#f2f7fc;
@@ -63,7 +64,7 @@ table.t tbody tr.clic{cursor:pointer}table.t tbody tr.clic:hover{background:var(
 button.lien-tag{border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:600}
 .etapes{display:inline-flex;gap:4px}.etapes i{font-style:normal;width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
 .ok{background:var(--vertf);color:var(--vert)}.afaire{background:var(--orangef);color:var(--orange)}.na{background:var(--fond);color:#aaa}
-.vide{color:var(--gris)}.note{color:var(--gris);font-size:12px}
+.vide{color:var(--gris)}.note{color:var(--gris);font-size:12px;overflow-wrap:anywhere}
 .tete{display:flex;align-items:center;gap:13px;background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:11px 15px;margin-bottom:10px;flex-wrap:wrap}
 .tete .av{width:42px;height:42px;border-radius:50%;background:var(--bleu);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
 .tete b{font-size:17px}.tete .meta{color:var(--gris)}.tete .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}

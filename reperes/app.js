@@ -708,7 +708,8 @@ function vueAdmin() {
   ${!SUIVI_OK() ? "" : `<div class="carte"><h3>Réglages du suivi</h3>${PRESENT.has("Reglages")
     ? `<div class="bar"><label>Alerte « sans nouvelles » au-delà de <input type="number" id="reg-seuil" min="7" max="120" step="1" value="${sSeuil()}" style="width:80px"> jours</label>
       <button class="btn" id="reg-seuil-ok">Enregistrer</button><span class="note">Entre 7 et 120 jours ; ${S_SEUIL_DEF} par défaut. Vaut pour tous les agents.</span></div>`
-    : `<p class="note">L'alerte « sans nouvelles » de Mon suivi se déclenche au-delà de ${S_SEUIL_DEF} jours. Pour la régler, ajoutez la table <b>Reglages</b> (kit d'extension, module 1).</p>`}</div>`}
+    : `<p class="note">L'alerte « sans nouvelles » de Mon suivi se déclenche au-delà de ${S_SEUIL_DEF} jours. Pour la régler, ajoutez la table <b>Reglages</b> avec « Mise à jour du document » ci-dessous.</p>`}</div>`}
+  ${MOI.admin ? carteMaj() : ""}
   ${!PRESENT.has("Demissions") ? "" : `<div class="carte"><h3>Onglet Démissions</h3><p>Le titulaire est l'adresse inscrite dans la table <b>Titulaires_demissions</b>, modifiable par le propriétaire du document seulement (page 🔒 « Titulaire des démissions »).</p></div>`}`;
 }
 function espacesDe(a) {
@@ -750,7 +751,7 @@ function preparerAutorisations(txt) {
 
 /* ====================================================================== événements */
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-nav],[data-jeune],[data-retour],[data-onglet],[data-choisir-fiche],[data-nouvel-entretien],[data-nouvelle-fiche],[data-enregistrer],[data-ajout-scol],[data-modif-scol],[data-ajout-suivi],[data-ajout-of],[data-filtre-etape],[data-filtre-of],[data-filtre-fse],[data-export-liste],[data-espace],[data-voir-jeune],[data-ajout-dem],[data-creer-fiche],[data-ouvrir-fiche],[data-fd-etat],[data-export-dem],#kit-verif,#kit-appliquer,#reg-seuil-ok");
+  const t = e.target.closest("[data-nav],[data-jeune],[data-retour],[data-onglet],[data-choisir-fiche],[data-nouvel-entretien],[data-nouvelle-fiche],[data-enregistrer],[data-ajout-scol],[data-modif-scol],[data-ajout-suivi],[data-ajout-of],[data-filtre-etape],[data-filtre-of],[data-filtre-fse],[data-export-liste],[data-espace],[data-voir-jeune],[data-ajout-dem],[data-creer-fiche],[data-ouvrir-fiche],[data-fd-etat],[data-export-dem],#kit-verif,#kit-appliquer,#reg-seuil-ok,#maj-verif,#maj-appliquer");
   if (!t || t.closest(".module")) return;
   const d = t.dataset;
   if (d.espace) return aller(ONGLETS_NAV(d.espace).find(x => x[0] !== "sep" && x[0] !== "menu")[0]);
@@ -779,6 +780,7 @@ document.addEventListener("click", async e => {
   if (d.fdEtat !== undefined) { FD.etat = d.fdEtat; return rendre(); }
   if ("exportDem" in d) return exporterCSV("demissions.csv", [["Nom", "Prénom", "Né(e) le", "INE", "Établissement", "Niveau", "Date de démission", "Motif", "Pointée", "Pointée le", "Suite"],
     ...(T.Demissions || []).map(x => [x.Nom, x.Prenom, fmt(x.Date_naissance), x.INE, (IX.eple.get(x.EPLE) || {}).Nom, x.Niveau, fmt(x.Date_demission), x.Motif, x.Pointe ? "oui" : "non", fmt(x.Date_pointage), x.Suite])]);
+  if (t.id === "maj-verif" || t.id === "maj-appliquer") return majClic(t.id);
   if (t.id === "reg-seuil-ok") { const n = parseInt(document.getElementById("reg-seuil").value, 10);
     if (!(n >= 7 && n <= 120)) return toast("Choisissez un nombre de jours entre 7 et 120");
     const r = (T.Reglages || []).find(x => x.Cle === S_SEUIL_CLE);
