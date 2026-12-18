@@ -108,7 +108,13 @@ Le widget s'adapte à ce que contient le document, sans rien changer quand toute
 - **Seuil « sans nouvelles »** : 28 jours par défaut (`S_SEUIL_DEF`), réglable dans Administration si la table facultative
   `Reglages` (kit, module 1) existe ; une ligne `Cle = seuil_sans_nouvelles_jours`, entre 7 et 120 jours.
 
+## Matrices par département
+
+- Pas de table par département dans notre document. La matrice BEF × niveau est celle du module « Tableaux de bord »
+  (périmètre « Département », export CSV), qui lit `Saisie` à travers les règles d'accès.
+- Pour le document de référence : `kit-extension/proposition_matrice_unique.md` (retirer les six tables par département, ou une
+  table unique sur le modèle de `Matrice_NiveauEntreeSortie`). Simple proposition.
+
 ## Pistes ouvertes
 
-- Remplacer les tables de matrice par département (`Matrice_BEF_Niveau_<dept>`) par une matrice unique filtrée par département.
 - Partager le code des modules plutôt que de le recopier.

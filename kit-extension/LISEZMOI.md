@@ -37,6 +37,7 @@ Les règles de `Parcours_OF` s'y recopient donc mot pour mot (voir `regles_acces
 - `regles_acces.json` : les mêmes règles, dans l'ordre d'évaluation.
 - `outils/fabriquer_actions.py` : le script qui produit les deux JSON d'actions (à relire plutôt que le JSON).
 - `outils/regles_kit.py` : le script qui produit `regles_acces.json` et les formules de `regles_acces.md`.
+- `proposition_matrice_unique.md` : une matrice BEF × niveau unique au lieu d'une table par département (proposition, rien à appliquer).
 - `outils/appliquer.py` : met à jour un document en une commande (tables manquantes, puis règles d'accès manquantes).
 
 ## Comment l'essayer sans risque
