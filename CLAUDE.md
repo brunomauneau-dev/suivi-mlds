@@ -29,9 +29,11 @@ Consignes de travail pour Claude sur ce dépôt. À relire au début de chaque s
     agents, transmissions, activités sans jeune). N'apparaît que si la table `Journal` existe (`SUIVI_OK()`).
   - `demo-data.js` : démo hors Grist, données entièrement fictives (`DEMO = window.parent === window`).
 - `kit-extension/` : tables facultatives (suivi détaillé, scolarité) et règles d'accès proposées. Voir son `LISEZMOI.md`.
-- `apercus/test-suivi.html` : page de test du suivi (données fictives).
-- Racine (`app.js`, `journal.js`, `rapports.js`, `demo.js`) : ancien widget « Suivi MLDS », distinct de REPÈRES.
-- Pousser sur `main` met en ligne immédiatement (GitHub Pages) : valider d'abord sur la version de dev.
+- **Une seule version** : `reperes/` sur GitHub Pages. Dans Grist, elle travaille sur le document ; ouverte seule dans un
+  navigateur, elle affiche la démo fictive. Pas de copie de dev, pas de page de test à part. L'ancien widget « Suivi MLDS »
+  (racine) est retiré (historique git).
+- Pousser sur `main` met en ligne immédiatement : valider d'abord en local (voir « Méthode de test »).
+- **Un seul document Grist de travail** : le document de démo fictive de l'utilisateur, qu'on fait évoluer (jamais celui du collègue).
 
 ## Compatibilité avec le document de référence
 
@@ -61,8 +63,6 @@ Le widget s'adapte à ce que contient le document, sans rien changer quand toute
   absente. Vérifié : navigation complète, aucune écriture refusée, avec et sans le kit.
 - Vérifier aussi : pas d'erreur console, pas de débordement à 1146 / 700 / 390 px.
   Connu, hors de notre code : « Enquête OF » déborde à 390 px (module repris tel quel).
-- Version de dev (démo fictive, accès privé) : https://claude.ai/artifact/Ubvkqbs6FmYK1Zb8Fm4eZK — copie de `reperes/` avec
-  `DEMO = true`, sans le script Grist et sans les `?v=`. Republier depuis la même copie pour garder l'adresse.
 
 ## Choix fonctionnels
 

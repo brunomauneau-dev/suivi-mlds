@@ -25,11 +25,13 @@ Les droits sont appliqués par les règles d'accès du document, pas par le widg
 
 | Profil | MLDS | FSE | Tous |
 |---|---|---|---|
-| CMLDS, DCIO, IEN-IO | saisie (son BEF) | lecture du volet FSE de ses propres jeunes | lecture |
+| CMLDS, DCIO | saisie (son BEF) | lecture du volet FSE de ses propres jeunes | lecture |
 | CMLDS ou DCIO avec « Saisit aussi en FSE » | saisie | saisie (son BEF) | lecture |
 | Agent FSE | lecture du volet MLDS de ses participants, sans les champs sensibles | saisie (son BEF) | lecture |
 | Gestionnaire FSE | — | lecture (région), gestion des opérations | — |
-| Chef d'établissement, RDS, Psy-EN | saisie (leurs EPLE) | — | — |
+| IEN-IO | lecture (son département), sans texte libre ni motif sensible | — | lecture |
+| Psy-EN | saisie (leurs EPLE), suivi détaillé compris | — | — |
+| Chef d'établissement, RDS | fiches de leurs EPLE, sans suivi détaillé | — | — |
 | CSAIO | lecture (académie, sans les noms) | lecture (académie, sans les noms) | lecture |
 | DRAIO | lecture (région) | lecture (région) | lecture |
 
