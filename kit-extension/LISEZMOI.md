@@ -1,8 +1,9 @@
 # Kit d'extension REPÈRES — à proposer, jamais à imposer
 
 Ce kit permet d'utiliser le widget REPÈRES (suivi détaillé des jeunes, scolarité) **sur le document Grist de référence tel qu'il est**.
-Ce document reste la référence. Le kit ne fait **qu'ajouter des tables nouvelles** : il ne modifie, ne renomme et ne supprime
-aucune table, colonne, règle d'accès, page ni donnée existante.
+Ce document reste la référence. Le kit ne fait **qu'ajouter des tables nouvelles et leurs règles d'accès** : il ne modifie,
+ne renomme et ne supprime aucune table, colonne, page ni donnée existante. Une seule règle, facultative, s'ajoute sur une table
+existante : chacun lit sa propre ligne de `Autorisations_BEF` (voir `regles_acces.md`).
 
 > Seul le propriétaire du document décide de l'appliquer. Rien dans ce dépôt ne se connecte à un document Grist.
 
@@ -25,14 +26,17 @@ Sans le kit, on retrouve donc les fiches, tableaux de bord, enquêtes, parcours 
 
 Chaque table rattachée à un jeune porte, comme la table `Parcours_OF`, les colonnes calculées
 `BEF_Nom`, `Dept_Nom`, `EPLE_Nom_Texte`, `Rattachement_Nom`, `Accepte_BEF2` (lues sur `$Fiche`).
-Les règles d'accès existantes s'y recopient donc sans réécriture (voir `regles_acces.md`).
+Les règles de `Parcours_OF` s'y recopient donc mot pour mot (voir `regles_acces.md`).
+**Sans ces règles, les tables du kit sont lisibles par tous les agents de la région et personne ne peut y écrire.**
 
 ## Fichiers
 
 - `ajouter_tables.json` : les actions Grist (`AddTable`), par module.
 - `retirer_tables.json` : le retour arrière (`RemoveTable` des seules tables du kit, données comprises).
-- `regles_acces.md` : les règles d'accès proposées, dans le style des siennes.
-- `outils/fabriquer_actions.py` : le script qui produit les deux JSON (à relire plutôt que le JSON).
+- `regles_acces.md` : les règles d'accès proposées, formules exactes comprises, et ce qu'elles changent pour chaque rôle.
+- `regles_acces.json` : les mêmes règles, dans l'ordre d'évaluation.
+- `outils/fabriquer_actions.py` : le script qui produit les deux JSON d'actions (à relire plutôt que le JSON).
+- `outils/regles_kit.py` : le script qui produit `regles_acces.json` et les formules de `regles_acces.md`.
 
 ## Comment l'essayer sans risque
 
@@ -49,7 +53,7 @@ Les règles d'accès existantes s'y recopient donc sans réécriture (voir `regl
 
    On peut aussi créer les tables à la main dans Grist en suivant `outils/fabriquer_actions.py`.
 3. Ajouter le widget REPÈRES sur une page de la copie (widget personnalisé, accès complet), saisir des données **fictives**, vérifier.
-4. Recopier les règles d'accès de `regles_acces.md`, puis tester avec « Voir en tant que » pour chaque rôle.
+4. Recopier les règles d'accès de `regles_acces.md` **dès la création des tables**, puis tester avec « Voir en tant que » pour chaque rôle.
 5. Seulement ensuite, et si le propriétaire le souhaite, refaire l'opération sur le document de référence.
 
 Pour revenir en arrière : `retirer_tables.json` (même commande), qui ne touche qu'aux tables du kit.
@@ -74,8 +78,10 @@ Pour revenir en arrière : `retirer_tables.json` (même commande), qui ne touche
   ```
 
 - **Données sensibles.** Les motifs « Santé et handicap » et « Situation familiale et sociale » sont des données sensibles :
-  le widget les masque aux rôles en lecture et affiche « < 5 » sous 5 jeunes. Les règles d'accès doivent aussi les fermer
-  (voir `regles_acces.md`). On note des faits, jamais le contenu d'un soin.
+  le widget les masque aux rôles en lecture et affiche « < 5 » sous 5 jeunes, et les règles proposées les ferment à tous
+  sauf aux CMLDS, DCIO et Psy-EN du périmètre. On note des faits, jamais le contenu d'un soin.
+- **Rôles dans le widget.** Le widget suit les règles : IEN-IO en lecture seule ; pas de suivi détaillé pour les chefs
+  d'établissement et RDS (comme `Parcours_OF`).
 - **Ce que le kit ne contient pas.** FSE, démissions et rôles régionaux (CSAIO, DRAIO) sont propres à la Nouvelle-Aquitaine
   et restent hors du kit.
 
@@ -83,4 +89,5 @@ Pour revenir en arrière : `retirer_tables.json` (même commande), qui ne touche
 
 Sur un banc d'essai local (sans aucune donnée réelle), le widget a tourné avec **le schéma du document de référence + ce kit** et
 des données fictives : navigation complète, et toutes les écritures (traces, motifs, étape, transmission, dispositif,
-activité sans jeune, scolarité) acceptées, sans colonne ni table manquante. Le kit n'a **pas** été essayé dans un vrai Grist.
+activité sans jeune, scolarité) acceptées, sans colonne ni table manquante. Les règles d'accès ont été simulées compte par
+compte sur des données fictives (voir `regles_acces.md`). Le kit n'a **pas** été essayé dans un vrai Grist.

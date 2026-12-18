@@ -1,0 +1,377 @@
+{
+ "_lisezmoi": "Règles d'accès proposées pour les tables du kit, dans l'ordre d'évaluation. Voir regles_acces.md. Les formules des tables rattachées à une fiche sont celles de Parcours_OF.",
+ "tables": [
+  {
+   "table": "Journal",
+   "colonnes": "Texte,Situation,Projet",
+   "regles": [
+    {
+     "formule": "user.Access != OWNER and user.UserBEF.Role not in [\"CMLDS\", \"DCIO\", \"Psy-EN\"]",
+     "droits": "-RU",
+     "memo": "Texte libre : comme Saisie.Suivi_eleve"
+    }
+   ]
+  },
+  {
+   "table": "Journal",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\" and rec.BEF_Nom and (rec.BEF_Nom == user.UserBEF.BEF_Texte or (rec.Accepte_BEF2 and rec.BEF_Nom == user.UserBEF.BEF_Texte_2)) and ((rec.EPLE_Nom_Texte not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.EPLE_Nom_Texte in user.UserBEF.EPLE_Liste_Noms) or (rec.EPLE_Nom_Texte in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom in user.UserBEF.EPLE_Liste_Noms))",
+     "droits": "+CRU-D",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\"",
+     "droits": "-CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "rec.BEF_Nom and rec.BEF_Nom == user.UserBEF.BEF_Texte and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+CRU-D",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Dept_Nom and rec.Dept_Nom == user.UserBEF.Departement and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+R-CUD",
+     "memo": ""
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Referents",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\" and rec.BEF_Nom and (rec.BEF_Nom == user.UserBEF.BEF_Texte or (rec.Accepte_BEF2 and rec.BEF_Nom == user.UserBEF.BEF_Texte_2)) and ((rec.EPLE_Nom_Texte not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.EPLE_Nom_Texte in user.UserBEF.EPLE_Liste_Noms) or (rec.EPLE_Nom_Texte in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom in user.UserBEF.EPLE_Liste_Noms))",
+     "droits": "+CRU-D",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\"",
+     "droits": "-CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "rec.BEF_Nom and rec.BEF_Nom == user.UserBEF.BEF_Texte and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+CRU-D",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Dept_Nom and rec.Dept_Nom == user.UserBEF.Departement and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+R-CUD",
+     "memo": ""
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Passations",
+   "colonnes": "Ou,En_cours,Contacts",
+   "regles": [
+    {
+     "formule": "user.Access != OWNER and user.UserBEF.Role not in [\"CMLDS\", \"DCIO\", \"Psy-EN\"]",
+     "droits": "-RU",
+     "memo": "Texte libre : comme Saisie.Suivi_eleve"
+    }
+   ]
+  },
+  {
+   "table": "Passations",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\" and rec.BEF_Nom and (rec.BEF_Nom == user.UserBEF.BEF_Texte or (rec.Accepte_BEF2 and rec.BEF_Nom == user.UserBEF.BEF_Texte_2)) and ((rec.EPLE_Nom_Texte not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.EPLE_Nom_Texte in user.UserBEF.EPLE_Liste_Noms) or (rec.EPLE_Nom_Texte in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom in user.UserBEF.EPLE_Liste_Noms))",
+     "droits": "+CRU-D",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\"",
+     "droits": "-CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "rec.BEF_Nom and rec.BEF_Nom == user.UserBEF.BEF_Texte and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+CRU-D",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Dept_Nom and rec.Dept_Nom == user.UserBEF.Departement and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+R-CUD",
+     "memo": ""
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Motifs_jeune",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access != OWNER and user.UserBEF.Role not in [\"CMLDS\", \"DCIO\", \"Psy-EN\"] and rec.Motif in [\"Santé (autre)\", \"Situation de handicap (MDPH)\", \"Addiction\", \"Difficultés familiales\", \"Prise en charge ASE\", \"Suivi PJJ\", \"Difficultés sociales et financières\"]",
+     "droits": "-CRUD",
+     "memo": "Motifs sensibles : CMLDS, DCIO et Psy-EN seulement"
+    },
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\" and rec.BEF_Nom and (rec.BEF_Nom == user.UserBEF.BEF_Texte or (rec.Accepte_BEF2 and rec.BEF_Nom == user.UserBEF.BEF_Texte_2)) and ((rec.EPLE_Nom_Texte not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.EPLE_Nom_Texte in user.UserBEF.EPLE_Liste_Noms) or (rec.EPLE_Nom_Texte in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom in user.UserBEF.EPLE_Liste_Noms))",
+     "droits": "+CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\"",
+     "droits": "-CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "rec.BEF_Nom and rec.BEF_Nom == user.UserBEF.BEF_Texte and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Dept_Nom and rec.Dept_Nom == user.UserBEF.Departement and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+R-CUD",
+     "memo": ""
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Suivi_jeune",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\" and rec.BEF_Nom and (rec.BEF_Nom == user.UserBEF.BEF_Texte or (rec.Accepte_BEF2 and rec.BEF_Nom == user.UserBEF.BEF_Texte_2)) and ((rec.EPLE_Nom_Texte not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.EPLE_Nom_Texte in user.UserBEF.EPLE_Liste_Noms) or (rec.EPLE_Nom_Texte in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom in user.UserBEF.EPLE_Liste_Noms))",
+     "droits": "+CRU-D",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\"",
+     "droits": "-CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "rec.BEF_Nom and rec.BEF_Nom == user.UserBEF.BEF_Texte and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+CRU-D",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Dept_Nom and rec.Dept_Nom == user.UserBEF.Departement and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+R-CUD",
+     "memo": ""
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Dispositifs_hors",
+   "colonnes": "Commentaire",
+   "regles": [
+    {
+     "formule": "user.Access != OWNER and user.UserBEF.Role not in [\"CMLDS\", \"DCIO\", \"Psy-EN\"]",
+     "droits": "-RU",
+     "memo": "Texte libre : comme Saisie.Suivi_eleve"
+    }
+   ]
+  },
+  {
+   "table": "Dispositifs_hors",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\" and rec.BEF_Nom and (rec.BEF_Nom == user.UserBEF.BEF_Texte or (rec.Accepte_BEF2 and rec.BEF_Nom == user.UserBEF.BEF_Texte_2)) and ((rec.EPLE_Nom_Texte not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.EPLE_Nom_Texte in user.UserBEF.EPLE_Liste_Noms) or (rec.EPLE_Nom_Texte in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom in user.UserBEF.EPLE_Liste_Noms))",
+     "droits": "+CRU-D",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\"",
+     "droits": "-CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "rec.BEF_Nom and rec.BEF_Nom == user.UserBEF.BEF_Texte and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+CRU-D",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Dept_Nom and rec.Dept_Nom == user.UserBEF.Departement and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+R-CUD",
+     "memo": ""
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Transmissions",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.Email in [rec.De, rec.A]",
+     "droits": "+CRU-D",
+     "memo": "Message d'un agent à un autre : ses deux agents seulement"
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Activites_agent",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Agent == user.Email",
+     "droits": "+CRUD",
+     "memo": "L'activité appartient à l'agent qui la déclare"
+    },
+    {
+     "formule": "user.UserBEF.Role in [\"CMLDS\", \"DCIO\"] and rec.BEF_Agent and rec.BEF_Agent == user.UserBEF.BEF_Texte",
+     "droits": "+R-CUD",
+     "memo": "Lecture par les CMLDS et DCIO du même BEF"
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Reglages",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Gestionnaire\"",
+     "droits": "+CRU-D",
+     "memo": "Réglage commun, modifié depuis Administration"
+    },
+    {
+     "formule": "",
+     "droits": "+R-CUD",
+     "memo": ""
+    }
+   ]
+  },
+  {
+   "table": "Scolarite",
+   "colonnes": "*",
+   "regles": [
+    {
+     "formule": "user.Access in [OWNER]",
+     "droits": "+CRUD",
+     "memo": ""
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\" and rec.BEF_Nom and (rec.BEF_Nom == user.UserBEF.BEF_Texte or (rec.Accepte_BEF2 and rec.BEF_Nom == user.UserBEF.BEF_Texte_2)) and ((rec.EPLE_Nom_Texte not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.EPLE_Nom_Texte in user.UserBEF.EPLE_Liste_Noms) or (rec.EPLE_Nom_Texte in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom not in [\"IEF\", \"PSAD\", \"Non scolarisé\"] and rec.Rattachement_Nom in user.UserBEF.EPLE_Liste_Noms))",
+     "droits": "+CRU-D",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "user.UserBEF.Role == \"Psy-EN\"",
+     "droits": "-CRUD",
+     "memo": "Psy-EN : établissements de sa liste"
+    },
+    {
+     "formule": "rec.BEF_Nom and rec.BEF_Nom == user.UserBEF.BEF_Texte and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+CRU-D",
+     "memo": ""
+    },
+    {
+     "formule": "rec.Dept_Nom and rec.Dept_Nom == user.UserBEF.Departement and user.UserBEF.Role not in [\"RDS\", \"Chef d'établissement\"]",
+     "droits": "+R-CUD",
+     "memo": ""
+    },
+    {
+     "formule": "",
+     "droits": "-CRUD",
+     "memo": ""
+    }
+   ]
+  }
+ ],
+ "tables_existantes": [
+  {
+   "table": "Autorisations_BEF",
+   "colonnes": "*",
+   "position": "avant la dernière règle (refus par défaut)",
+   "regles": [
+    {
+     "formule": "rec.Courriel == user.Email",
+     "droits": "+R-CUD",
+     "memo": "Chacun lit sa propre ligne (rôle et adresse pour le widget)"
+    }
+   ]
+  }
+ ]
+}

@@ -42,6 +42,16 @@ Le widget s'adapte à ce que contient le document, sans rien changer quand toute
   (`BEF_Texte`, `BEF_Texte_2`, et seulement les colonnes existantes, `colonneExiste`) ;
 - pas de `Temoin_admin` → est administrateur qui lit toutes les lignes d'autorisations ;
 - onglets et espaces masqués si leur table manque (`PRESENT`) : FSE, démissions, scolarité, suivi des contacts, suivi détaillé.
+- rôle lu sur la seule ligne d'`Autorisations_BEF` que l'agent peut lire ; sans elle (règles du document de référence),
+  rôle vide et agent « administration ». D'où la règle facultative « chacun lit sa ligne » du kit.
+
+## Règles d'accès
+
+- Les tables du kit recopient mot pour mot les règles de `Parcours_OF`, et leur texte libre celle de `Saisie.Suivi_eleve`.
+  Restrictions en plus : motifs sensibles, transmissions, activités, réglages. Source unique : `kit-extension/outils/regles_kit.py`
+  (produit `regles_acces.json` et les formules de `regles_acces.md`).
+- Le widget suit ces règles : IEN-IO en lecture (`MOI.lecture`) ; chefs d'établissement et RDS sans suivi détaillé (`SUIVI_HORS`).
+- Une règle nouvelle se vérifie par simulation sur la démo fictive (avant / après, compte par compte), avant toute proposition.
 
 ## Méthode de test
 
@@ -95,6 +105,5 @@ Le widget s'adapte à ce que contient le document, sans rien changer quand toute
 
 ## Pistes ouvertes
 
-- Reprendre dans notre document les règles d'accès du document de référence.
 - Remplacer les tables de matrice par département (`Matrice_BEF_Niveau_<dept>`) par une matrice unique filtrée par département.
 - Partager le code des modules plutôt que de le recopier.

@@ -151,7 +151,7 @@ async function charger() {
   const ligne = !admin && aut.length === 1 ? aut[0] : null;
   const role = DEMO ? "Démonstration" : ligne ? ligne.Role : admin ? "Administration" : "";
   const roleFSE = ["Agent FSE", "Gestionnaire FSE"].includes(role);
-  MOI = { role, admin, ligne, titulaire: !!T.Demissions, fiches: fichesLisibles, lecture: ["DRAIO", "CSAIO", "Gestionnaire"].includes(role),
+  MOI = { role, admin, ligne, titulaire: !!T.Demissions, fiches: fichesLisibles, lecture: ["DRAIO", "CSAIO", "Gestionnaire", "IEN-IO"].includes(role),   // IEN-IO : lecture seule dans les règles du document de référence
           bef: ligne ? ligne.BEF : 0 };
   // espaces : MLDS pour les acteurs MLDS, FSE pour les acteurs FSE (et un agent MLDS qui saisit aussi en FSE), Tous pour qui lit les deux
   const fseLisible = !!T.Participants_FSE;

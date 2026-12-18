@@ -37,7 +37,9 @@ const sSeuilLib = () => { const n = sSeuil(); return n % 7 ? n + " jours" : n / 
 const PAFI_VAL = ["PAFI", "PAFI-TDO"];
 
 /* ====================================================================== outils */
-const SUIVI_OK = () => !!T.Journal;
+// le suivi détaillé suit les règles de Parcours_OF (kit, regles_acces.md) : pas d'accès pour les chefs d'établissement et RDS
+const SUIVI_HORS = ["Chef d'établissement", "RDS"];
+const SUIVI_OK = () => !!T.Journal && !SUIVI_HORS.includes(MOI.role);
 let S_AGENT_DEMO = null;
 const moiAgent = () => DEMO ? S_AGENT_DEMO : (MOI.ligne && MOI.ligne.Courriel) || "administration";
 const agentC = a => String(a || "").replace(/@.*/, "");
